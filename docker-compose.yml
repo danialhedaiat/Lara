@@ -44,7 +44,7 @@ services:
     restart: unless-stopped
 
   rabbitmq:
-    image: rabbitmq:4.4-management
+    image: docker.abrha.net/library/rabbitmq:4.4-management
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:?Set RABBITMQ_USERNAME in Lara_webhook/.env}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in Lara_webhook/.env}
