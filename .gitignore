@@ -1,0 +1,9 @@
+# Track only Lara orchestration and its two child repositories.
+*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/docker-compose.yml
+!/.gitmodules
+!/lara_wordpress/
+!/Lara_webhook/
