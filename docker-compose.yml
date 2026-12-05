@@ -20,7 +20,7 @@ x-lara-app: &lara-app
 
 services:
   mysql:
-    image: mysql:8.0
+    image: docker.abrha.net/library/mysql:8.0
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in Lara_webhook/.env}
       MYSQL_DATABASE: ${DB_NAME:?Set DB_NAME in Lara_webhook/.env}
