@@ -27,6 +27,14 @@ services:
       MYSQL_USER: ${DB_USER:?Set DB_USER in Lara_webhook/.env}
       MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in Lara_webhook/.env}
       DB_PORT: "3306"
+    # Default the mysql CLI/mysqldump (docker exec ... mysql) to utf8mb4; without this the
+    # client falls back to latin1 and Persian text comes back as "????". The file is written
+    # inside the container because Windows bind mounts are world-writable and MySQL ignores them.
+    entrypoint:
+      - sh
+      - -c
+      - printf '[client]\ndefault-character-set=utf8mb4\n' > /etc/mysql/conf.d/client-utf8mb4.cnf && exec docker-entrypoint.sh "$$@"
+      - docker-entrypoint.sh
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
