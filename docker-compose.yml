@@ -120,8 +120,8 @@ services:
     environment:
       TZ: ${TZ:-Asia/Tehran}
     volumes:
-      - npm_data:/data
-      - npm_letsencrypt:/etc/letsencrypt
+      - nginx_proxy_manager_data:/data
+      - nginx_proxy_manager_letsencrypt:/etc/letsencrypt
     healthcheck:
       test: ["CMD", "/usr/bin/check-health"]
       interval: 10s
@@ -133,5 +133,5 @@ volumes:
   mysql_data:
   rabbitmq_data:
   wordpress_uploads:
-  npm_data:
-  npm_letsencrypt:
+  nginx_proxy_manager_data:
+  nginx_proxy_manager_letsencrypt:
