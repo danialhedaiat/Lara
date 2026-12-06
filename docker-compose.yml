@@ -105,9 +105,12 @@ services:
       WORDPRESS_TABLE_PREFIX: ${WORDPRESS_TABLE_PREFIX:-wp_}
       WORDPRESS_HOME: ${WP_HOME:-}
       WORDPRESS_SITEURL: ${WP_SITEURL:-}
+      # Token the lara-rahkaran-discount-cards plugin sends to api.larastores.ir.
+      LARA_COUPON_TOKEN: ${LARA_COUPON_TOKEN:-}
       WORDPRESS_CONFIG_EXTRA: |
         define('WP_HOME', getenv('WORDPRESS_HOME') ?: 'http://localhost:${WORDPRESS_PUBLISHED_PORT:-8080}');
         define('WP_SITEURL', getenv('WORDPRESS_SITEURL') ?: 'http://localhost:${WORDPRESS_PUBLISHED_PORT:-8080}');
+        define('LARA_COUPON_TOKEN', getenv('LARA_COUPON_TOKEN') ?: '');
     volumes:
       - wordpress_uploads:/var/www/html/wp-content/uploads
 
