@@ -88,6 +88,16 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+    # PHP's default memory_limit (128M) is too small for this site: Elementor Pro plus
+    # the Persian translation files peak at ~136MB on the homepage, PHP dies with
+    # "Allowed memory size exhausted" and Apache returns an empty 200 page.
+    # Raise it to WORDPRESS_MEMORY_LIMIT (default 1024M) before Apache starts.
+    entrypoint:
+      - sh
+      - -c
+      - printf 'memory_limit=%s\n' "$${WORDPRESS_MEMORY_LIMIT:-1024M}" > /usr/local/etc/php/conf.d/zz-memory-limit.ini && exec docker-entrypoint.sh "$$@"
+      - docker-entrypoint.sh
+    command: ["apache2-foreground"]
     ports:
       - "${WORDPRESS_PUBLISHED_PORT:-8080}:80"
     environment:
@@ -107,7 +117,10 @@ services:
       WORDPRESS_SITEURL: ${WP_SITEURL:-}
       # Token the lara-rahkaran-discount-cards plugin sends to api.larastores.ir.
       LARA_COUPON_TOKEN: ${LARA_COUPON_TOKEN:-}
+      WORDPRESS_MEMORY_LIMIT: ${WORDPRESS_MEMORY_LIMIT:-1024M}
       WORDPRESS_CONFIG_EXTRA: |
+        define('WP_MEMORY_LIMIT', getenv('WORDPRESS_MEMORY_LIMIT') ?: '1024M');
+        define('WP_MAX_MEMORY_LIMIT', getenv('WORDPRESS_MEMORY_LIMIT') ?: '1024M');
         define('WP_HOME', getenv('WORDPRESS_HOME') ?: 'http://localhost:${WORDPRESS_PUBLISHED_PORT:-8080}');
         define('WP_SITEURL', getenv('WORDPRESS_SITEURL') ?: 'http://localhost:${WORDPRESS_PUBLISHED_PORT:-8080}');
         define('LARA_COUPON_TOKEN', getenv('LARA_COUPON_TOKEN') ?: '');
