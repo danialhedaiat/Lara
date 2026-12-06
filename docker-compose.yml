@@ -96,6 +96,12 @@ services:
       DB_NAME: ${DB_NAME:?Set DB_NAME in Lara_webhook/.env}
       DB_USER: ${DB_USER:?Set DB_USER in Lara_webhook/.env}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in Lara_webhook/.env}
+      # wp-config.php is excluded by .dockerignore, so the official image generates
+      # one that reads only the WORDPRESS_DB_* variables.
+      WORDPRESS_DB_HOST: mysql:3306
+      WORDPRESS_DB_NAME: ${DB_NAME:?Set DB_NAME in Lara_webhook/.env}
+      WORDPRESS_DB_USER: ${DB_USER:?Set DB_USER in Lara_webhook/.env}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in Lara_webhook/.env}
       WORDPRESS_TABLE_PREFIX: ${WORDPRESS_TABLE_PREFIX:-wp_}
       WORDPRESS_HOME: ${WP_HOME:-}
       WORDPRESS_SITEURL: ${WP_SITEURL:-}
