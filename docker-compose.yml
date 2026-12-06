@@ -7,7 +7,7 @@ x-lara-app: &lara-app
     - ./Lara_webhook/.env
   environment:
     DB_HOST: mysql
-    DB_PORT: ${DB_PORT:?Set DB_PORT in Lara_webhook/.env}
+    DB_PORT: "3306"
     RABBITMQ_HOST: rabbitmq
     RABBITMQ_PORT: "5672"
     MYSQL_ROOT_PASSWORD: ""
@@ -26,17 +26,17 @@ services:
       MYSQL_DATABASE: ${DB_NAME:?Set DB_NAME in Lara_webhook/.env}
       MYSQL_USER: ${DB_USER:?Set DB_USER in Lara_webhook/.env}
       MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in Lara_webhook/.env}
-      DB_PORT: ${DB_PORT:?Set DB_PORT in Lara_webhook/.env}
+      DB_PORT: "3306"
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
-      - --port=${DB_PORT:?Set DB_PORT in Lara_webhook/.env}
+      - --port=3306
     ports:
-      - "127.0.0.1:${DB_PORT:?Set DB_PORT in Lara_webhook/.env}:${DB_PORT:?Set DB_PORT in Lara_webhook/.env}"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-P", "${DB_PORT:?Set DB_PORT in Lara_webhook/.env}", "--silent"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-P", "3306", "--silent"]
       interval: 10s
       timeout: 5s
       retries: 12
@@ -84,7 +84,7 @@ services:
       - "${WORDPRESS_PUBLISHED_PORT:-8080}:80"
     environment:
       DB_HOST: mysql
-      DB_PORT: ${DB_PORT:?Set DB_PORT in Lara_webhook/.env}
+      DB_PORT: "3306"
       DB_NAME: ${DB_NAME:?Set DB_NAME in Lara_webhook/.env}
       DB_USER: ${DB_USER:?Set DB_USER in Lara_webhook/.env}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in Lara_webhook/.env}
