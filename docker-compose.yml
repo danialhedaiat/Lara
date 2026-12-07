@@ -78,7 +78,14 @@ services:
 
   lara_worker:
     <<: *lara-app
-    command: ["celery", "-A", "app.tasks.celery_app:celery_app", "worker", "--loglevel=INFO"]
+    command: ["celery", "-A", "app.tasks.celery_app:celery_app", "worker", "--loglevel=INFO", "-Q", "woocommerce_orders"]
+
+  # Rahkaran -> WooCommerce stock/price sync: its own worker with embedded beat (-B),
+  # so the schedule runs exactly once and slow Rahkaran calls never delay orders.
+  # Writes nothing until SYNC_APPLY=true and the WooCommerce REST keys are set.
+  lara_sync:
+    <<: *lara-app
+    command: ["celery", "-A", "app.tasks.celery_app:celery_app", "worker", "-B", "--loglevel=INFO", "-Q", "rahkaran_sync", "--concurrency", "2", "--schedule", "/tmp/celerybeat-schedule"]
 
   wordpress:
     build:

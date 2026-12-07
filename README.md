@@ -36,3 +36,4 @@ Docs are in [`docs/`](docs/) (Persian):
 - [VPS setup](docs/vps-setup.md): services and ports, why ufw doesn't cover Docker ports, setup steps, Nginx Proxy Manager and SSL, problems we hit and their fixes, moving to `larastores.ir`, open tasks.
 - [Blank WordPress page on the VPS](docs/wordpress-blank-page.md): the causes (missing `font_list.php`, PHP memory, the RTL-CareUnit license) and how to diagnose it.
 - [Backdoor report](docs/backdoor-8528-report.md): the webshell found in `wp-admin/network/8528/`, its analysis, exposure and removal.
+- [Rahkaran stock/price sync](docs/rahkaran-sync.md): how the `lara_sync` service works, dry-run results on live data, enabling writes, and the open warehouse and VAT decisions.
