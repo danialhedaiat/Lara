@@ -27,7 +27,12 @@
 - **قیمت حراج:** وقتی راهکاران `discount` برگرداند، قیمت حراج = `netOfFee × consumerFee ÷ fee ÷ 10` (با نرخ مالیات خود محصول). اگر راهکاران تخفیفی نداشته باشد، قیمت حراج سایت پاک می‌شود. با `SYNC_SALE_PRICES=false` قیمت حراج دست نمی‌خورد.
 - **بدون سقف تغییر:** هر اختلاف قیمتی، هر قدر هم بزرگ، روی سایت اعمال می‌شود. اگر گرفتن موجودی یا قیمت یک محصول خطا بدهد، آن محصول دست نمی‌خورد (صفر نمی‌شود).
 - **سرعت:** درخواست‌ها ۱۰۰ محصول ۱۰۰ محصول (`SYNC_BATCH_SIZE`) و با ۱۰ session جدا هم‌زمان (`SYNC_RAHKARAN_SESSIONS`)، چون راهکاران درخواست‌های یک session را پشت‌سرهم اجرا می‌کند. یک دور موجودی برای حدود ۶٬۰۰۰ محصول حدود ۱۰۰ ثانیه است.
-- **نوشتن:** از طریق REST API ووکامرس (batch)؛ وضعیت «موجود/ناموجود» و کش‌ها را خود ووکامرس درست می‌کند.
+- **نوشتن:** مستقیم در دیتابیس وردپرس با SQLAlchemy و به‌صورت bulk (`app/services/wc_db_writer.py`)، مثل `WooCommerceDirectDbService` لاراول. هر ۵۰۰ محصول یک transaction است و با هر ستون یک `UPDATE ... CASE` به‌روز می‌شود. اگر خطا بدهد کل آن ۵۰۰ تا برمی‌گردد. چیزهایی که نوشته می‌شوند:
+  - `wp_postmeta`: `_stock`، `_stock_status`، `_regular_price`، `_sale_price`، `_price` (قیمت فعال)، و خالی کردن تاریخ شروع/پایان حراج.
+  - جدول `wp_wc_product_meta_lookup` (برای فیلتر و مرتب‌سازی فروشگاه): موجودی، وضعیت، قیمت، حراج.
+  - برچسب `outofstock` در `product_visibility` (مخفی کردن ناموجودها).
+  - والد محصولات متغیر: کمترین قیمت و وضعیت موجودی از روی متغیرها دوباره حساب می‌شود و transientهای `wc_var_prices` پاک می‌شوند.
+  - اگر محصول «پیش‌خرید» (backorder) را مجاز کرده باشد، با موجودی صفر «onbackorder» می‌شود نه «ناموجود».
 - **جدا از سفارش‌ها:** صف `rahkaran_sync` و worker جدا؛ قفل جلوی هم‌پوشانی دو دور را می‌گیرد.
 - **گزارش:** هر دور در لاگ `lara_sync` و در `last_stock.json` / `last_catalog.json` (پوشه‌ی `SYNC_STATE_DIR`).
 
@@ -45,15 +50,14 @@ docker compose --env-file Lara_webhook/.env run --rm -e SYNC_PRICES=true lara_sy
 
 ## روشن کردن نوشتن
 
-1. پیشخوان وردپرس: ووکامرس ← پیکربندی ← پیشرفته ← REST API ← افزودن کلید، با دسترسی **خواندن/نوشتن**.
-2. در `Lara_webhook/.env` روی سرور:
+کلید API لازم نیست؛ سرویس با همان کاربر دیتابیس `.env` می‌نویسد.
+
+1. در `Lara_webhook/.env` روی سرور:
    ```
-   WOOCOMMERCE_CONSUMER_KEY=...
-   WOOCOMMERCE_CONSUMER_SECRET=...
    SYNC_PRICES=true
    SYNC_APPLY=true
    ```
-3. `docker compose --env-file Lara_webhook/.env up -d --build lara_sync`
+2. `docker compose --env-file Lara_webhook/.env up -d --build lara_sync`
 
 ## نتیجه‌ی dry-run روی داده‌ی واقعی (2026-12-07)
 
