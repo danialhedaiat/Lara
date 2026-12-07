@@ -119,6 +119,9 @@ services:
       LARA_COUPON_TOKEN: ${LARA_COUPON_TOKEN:-}
       WORDPRESS_MEMORY_LIMIT: ${WORDPRESS_MEMORY_LIMIT:-1024M}
       WORDPRESS_CONFIG_EXTRA: |
+        // Behind Nginx Proxy Manager TLS ends at the proxy; trust its X-Forwarded-Proto
+        // so WordPress builds https URLs instead of redirecting in a loop.
+        if (($$_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') { $$_SERVER['HTTPS'] = 'on'; }
         define('WP_MEMORY_LIMIT', getenv('WORDPRESS_MEMORY_LIMIT') ?: '1024M');
         define('WP_MAX_MEMORY_LIMIT', getenv('WORDPRESS_MEMORY_LIMIT') ?: '1024M');
         define('WP_HOME', getenv('WORDPRESS_HOME') ?: 'http://localhost:${WORDPRESS_PUBLISHED_PORT:-8080}');
