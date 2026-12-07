@@ -10,11 +10,14 @@ x-lara-app: &lara-app
     DB_PORT: "3306"
     RABBITMQ_HOST: rabbitmq
     RABBITMQ_PORT: "5672"
+    REDIS_URL: redis://redis:6379/0
     MYSQL_ROOT_PASSWORD: ""
   depends_on:
     mysql:
       condition: service_healthy
     rabbitmq:
+      condition: service_healthy
+    redis:
       condition: service_healthy
   restart: unless-stopped
 
@@ -68,6 +71,19 @@ services:
       timeout: 5s
       retries: 12
       start_period: 20s
+    restart: unless-stopped
+
+  # Cache for the Rahkaran sync (barcode -> product map). Internal only: no published port.
+  redis:
+    image: docker.abrha.net/library/redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
     restart: unless-stopped
 
   lara_webhook:
@@ -165,6 +181,7 @@ services:
 volumes:
   mysql_data:
   rabbitmq_data:
+  redis_data:
   wordpress_uploads:
   nginx_proxy_manager_data:
   nginx_proxy_manager_letsencrypt:
