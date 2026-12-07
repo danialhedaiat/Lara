@@ -7,3 +7,5 @@
 !/.gitmodules
 !/lara_wordpress/
 !/Lara_webhook/
+!/docs/
+!/docs/*.md
