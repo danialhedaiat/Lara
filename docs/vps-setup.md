@@ -18,7 +18,7 @@
 
 | مورد | مقدار |
 | --- | --- |
-| سرور | `94.184.20.235`، کاربر `deploy`، دسترسی با `ssh lara-vps` |
+| سرور | `94.184.20.235`، کاربر `deploy`، SSH روی پورت `2222` (و `22`)، دسترسی با `ssh lara-vps` |
 | مسیر پروژه | `/srv/lara` (ریپوی `danialhedaiat/Lara` با submoduleهای `lara_wordpress` و `Lara_webhook`) |
 | فایل تنظیمات | `/srv/lara/Lara_webhook/.env` (در git نیست؛ مخصوص همین سرور) |
 | اجرای Compose | `docker compose --env-file Lara_webhook/.env ...` از داخل `/srv/lara` |
@@ -110,9 +110,18 @@ docker exec -w /var/www/html lara-wordpress-1 php -d display_errors=1 -r '$_SERV
 4. کش قالب بوم را پاک کن.
 5. در صفحه‌ی لایسنس RTL-CareUnit دوباره «اشکال زدایی» را بزن و در صورت نیاز لایسنس را برای دامنه‌ی اصلی فعال کن.
 
+## امنیت و دسترسی SSH (2026-12-08)
+
+- **ورود با رمز خاموش است**؛ فقط با کلید. `root` فقط با کلید (`prohibit-password`). فایل: `/etc/ssh/sshd_config.d/00-hardening.conf` (با `00-` تا بر `50-cloud-init.conf` غلبه کند). علت: حدود ۶۵۰ تلاش حدس رمز `root` در ساعت از IPهای مختلف.
+- **fail2ban** نصب است؛ jail `sshd` هر دو پورت را می‌پاید (`/etc/fail2ban/jail.d/sshd-ports.local`).
+- **پورت `2222`** کنار `22` باز است (`/etc/ssh/sshd_config.d/01-ports.conf`). اتصال روی `22` مدام با `kex_exchange_identification: Connection closed` قطع می‌شد در حالی که به sshd نمی‌رسید (فیلتر شبکه)؛ روی `2222` پایدار است. در `~/.ssh/config` محلی، `lara-vps` به پورت `2222` اشاره می‌کند. اوبونتو 24.04 SSH را با `ssh.socket` اجرا می‌کند، پس بعد از تغییر پورت: `systemctl daemon-reload && systemctl restart ssh.socket ssh`.
+- `LogLevel VERBOSE` روشن است تا هر اتصالی که به sshd می‌رسد در `journalctl -u ssh` دیده شود.
+- `authorized_keys` کاربر `deploy` دو کلید دارد: کلید خودمان (خط ۱) و احتمالاً کلید سرور `37.32.36.181` برای انتقال بکاپ (خط ۲، هنوز بررسی نشده). وقتی انتقال تمام شد، خط ۲ را بردار.
+
 ## کارهای باز
 
 - [ ] بستن پورت `3307` MySQL (bind روی `127.0.0.1`)
 - [ ] محدود کردن پنل Nginx Proxy Manager روی پورت `81` (`NGINX_ADMIN_BIND=127.0.0.1` و تونل SSH، یا قانون `DOCKER-USER`)
 - [ ] عوض کردن رمز ادمین وردپرس، رمز دیتابیس و کلیدهای امنیتی (salts) بعد از ماجرای backdoor (`docs/backdoor-8528-report.md`)
+- [ ] شناسایی خط ۲ `authorized_keys` کاربر `deploy` و برداشتنش بعد از انتقال بکاپ
 - [ ] بررسی دو ردیف باقی‌مانده در `wp_options` که هنوز IP قدیمی را دارند
