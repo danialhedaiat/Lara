@@ -98,8 +98,12 @@ services:
       - printf 'memory_limit=%s\n' "$${WORDPRESS_MEMORY_LIMIT:-1024M}" > /usr/local/etc/php/conf.d/zz-memory-limit.ini && exec docker-entrypoint.sh "$$@"
       - docker-entrypoint.sh
     command: ["apache2-foreground"]
+    # Published on 127.0.0.1 only: the public entry point is Nginx Proxy Manager,
+    # which reaches WordPress as wordpress:80 on the Compose network. Docker-published
+    # ports bypass ufw, so a 0.0.0.0 binding would stay open to the internet.
+    # Locally http://localhost:8080 still works; on the server use an SSH tunnel.
     ports:
-      - "${WORDPRESS_PUBLISHED_PORT:-8080}:80"
+      - "${WORDPRESS_BIND:-127.0.0.1}:${WORDPRESS_PUBLISHED_PORT:-8080}:80"
     environment:
       DB_HOST: mysql
       DB_PORT: "3306"
