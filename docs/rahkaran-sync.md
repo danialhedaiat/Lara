@@ -85,7 +85,7 @@ docker compose --env-file Lara_webhook/.env run --rm -e SYNC_PRICES=true lara_sy
 ## کارهای باز
 
 - [ ] **روشن کردن کم کردن سفارش‌های باز بعد از به‌روز کردن دیتابیس.** کد آماده است ولی خاموش. بعد از اینکه دیتابیس سایت جدید از سایت اصلی تازه شد (یا سایت جدید خودش سفارش گرفت):
-  1. کامیت‌های محلی را push و `lara_sync` را deploy کن (`docker compose --env-file Lara_webhook/.env up -d --build --no-deps lara_sync`). تا 2026-12-08 این‌ها push نشده‌اند: پاک کردن کش بوم بعد از هر نوشتن، و خود کم کردن سفارش‌ها.
+  1. ~~کد را deploy کن~~: انجام شد (2026-12-08، کامیت `1e67869`)؛ روی سرور هست ولی با `SYNC_RESERVE_OPEN_ORDERS` خاموش.
   2. تخمین بگیر (بدون نوشتن): برای هر محصول `max(0, موجودی فعلی − reserved_by_open_orders)` را با موجودی فعلی مقایسه کن و ببین چند محصول ناموجود می‌شود. اگر عدد معقول بود ادامه بده.
   3. وضعیت‌های `wc-bslm-*` (احتمالاً سفارش‌های باسلام) را تصمیم بگیر: اگر موجودی کم می‌کنند و به راهکاران نمی‌روند، به `SYNC_OPEN_ORDER_STATUSES` اضافه کن.
   4. در `Lara_webhook/.env` روی سرور `SYNC_RESERVE_OPEN_ORDERS=true` بگذار و `lara_sync` را recreate کن (`up -d --no-deps --force-recreate lara_sync`).
