@@ -99,9 +99,11 @@ services:
   # Rahkaran -> WooCommerce stock/price sync: its own worker with embedded beat (-B),
   # so the schedule runs exactly once and slow Rahkaran calls never delay orders.
   # Writes nothing until SYNC_APPLY=true; then bulk-updates the WordPress tables directly.
+  # Concurrency 1: stock and catalog never hit Rahkaran at the same time (it slows down
+  # badly in business hours); queued schedule ticks expire, manual runs wait their turn.
   lara_sync:
     <<: *lara-app
-    command: ["celery", "-A", "app.tasks.celery_app:celery_app", "worker", "-B", "--loglevel=INFO", "-Q", "rahkaran_sync", "--concurrency", "2", "--schedule", "/tmp/celerybeat-schedule"]
+    command: ["celery", "-A", "app.tasks.celery_app:celery_app", "worker", "-B", "--loglevel=INFO", "-Q", "rahkaran_sync", "--concurrency", "1", "--schedule", "/tmp/celerybeat-schedule"]
 
   wordpress:
     build:
