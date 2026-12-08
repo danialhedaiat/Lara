@@ -37,3 +37,4 @@ Docs are in [`docs/`](docs/) (Persian):
 - [Blank WordPress page on the VPS](docs/wordpress-blank-page.md): the causes (missing `font_list.php`, PHP memory, the RTL-CareUnit license) and how to diagnose it.
 - [Backdoor report](docs/backdoor-8528-report.md): the webshell found in `wp-admin/network/8528/`, its analysis, exposure and removal.
 - [Rahkaran stock/price sync](docs/rahkaran-sync.md): how the `lara_sync` service works, stock from Doman + Sana, prices from Rahkaran, dry-run results on live data and enabling writes.
+- [Rahkaran change-feed request](docs/rahkaran-change-feed-request.md): the fields we read from Rahkaran today and the "changed since" service we asked the Rahkaran team for.
