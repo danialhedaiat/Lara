@@ -39,6 +39,29 @@
 - **جدا از سفارش‌ها:** صف `rahkaran_sync` و worker جدا؛ قفل جلوی هم‌پوشانی دو دور را می‌گیرد.
 - **گزارش:** هر دور در لاگ `lara_sync` و در `last_stock.json` / `last_catalog.json` (پوشه‌ی `SYNC_STATE_DIR`).
 
+## اجرای دستی (endpoint)
+
+جدا از زمان‌بندی، با API سرویس `lara_webhook` می‌شود یک دور را همین الان اجرا کرد:
+
+| درخواست | کار |
+| --- | --- |
+| `POST /sync/rahkaran/stock` | یک دور موجودی |
+| `POST /sync/rahkaran/catalog` | یک دور لیست محصولات + قیمت (اگر `SYNC_PRICES=true`) |
+| `POST /sync/rahkaran/all` | هر دو (اول catalog بعد stock) |
+| `GET /sync/rahkaran/status` | آیا الان در حال اجراست، و گزارش آخرین دور هر کار |
+
+- هدر `X-Sync-Token` باید با `SYNC_TRIGGER_TOKEN` در `.env` سرور یکی باشد؛ اگر خالی باشد endpoint کار نمی‌کند (503).
+- اگر همان لحظه یک دور زمان‌بندی‌شده در حال اجرا باشد، دور دستی تا `SYNC_MANUAL_WAIT_SECONDS` (پیش‌فرض ۶۰۰ ثانیه) صبر می‌کند و بعد اجرا می‌شود تا حتماً داده‌ی تازه بخواند.
+- جواب فوری است (`202`) و فقط می‌گوید کار در صف رفت؛ نتیجه را با `status` ببین. در گزارش، `trigger` نشان می‌دهد دور `manual` بوده یا `schedule`.
+- API فقط روی `127.0.0.1:8001` سرور باز است. از کامپیوتر خودت با تونل SSH:
+  ```
+  ssh -L 8001:127.0.0.1:8001 lara-vps
+  ```
+  بعد `http://localhost:8001/docs` (صفحه‌ی Swagger) یا:
+  ```powershell
+  Invoke-RestMethod -Method Post http://localhost:8001/sync/rahkaran/stock -Headers @{"X-Sync-Token"="<token>"}
+  ```
+
 ## کم کردن سفارش‌های باز (`SYNC_RESERVE_OPEN_ORDERS`)
 
 پیش‌فرض خاموش است. وقتی روشن باشد، موجودی سایت = موجودی راهکاران (دومان + سانا) **منهای** تعداد کالاهایی که سفارش‌های باز سایت برداشته‌اند. دلیل: برای لارا فاکتور فقط وقتی به راهکاران می‌رود که سفارش `wc-completed` شود (`OrderSyncController` لاراول، و `app/tasks/orders.py`)؛ تا آن موقع ووکامرس موجودی سایت را کم کرده ولی راهکاران خبر ندارد و sync هر ۳ دقیقه عدد راهکاران را برمی‌گرداند، یعنی امکان فروش بیش از موجودی.
