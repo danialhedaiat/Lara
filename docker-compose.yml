@@ -179,6 +179,10 @@ services:
       - "${NGINX_ADMIN_BIND:-0.0.0.0}:${NGINX_ADMIN_PORT:-81}:81"
     environment:
       TZ: ${TZ:-Asia/Tehran}
+    # BBR keeps its speed on lossy links, where cubic slows down on every lost packet. Only
+    # for this container; the host needs the tcp_bbr module (docs/vps-setup.md).
+    sysctls:
+      net.ipv4.tcp_congestion_control: bbr
     volumes:
       - nginx_proxy_manager_data:/data
       - nginx_proxy_manager_letsencrypt:/etc/letsencrypt
