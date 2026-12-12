@@ -200,7 +200,7 @@
      "rawQuery": true,
      "editorMode": "code",
      "format": "table",
-     "rawSql": "SELECT MAX(created_at) AS value FROM lara_grafana_orders",
+     "rawSql": "SELECT MAX(created_at) AS value FROM lara_grafana_orders WHERE created_at <= NOW() + INTERVAL 1 DAY",
      "refId": "A"
     }
    ],
@@ -222,7 +222,7 @@
     "justifyMode": "auto",
     "orientation": "auto"
    },
-   "description": "If this is old, the site is not taking orders (or this database is a copy)."
+   "description": "If this is old, the site is not taking orders (or this database is a copy). Orders dated in the future (a few have year 2648) are ignored."
   },
   {
    "type": "row",

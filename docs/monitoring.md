@@ -71,6 +71,7 @@ Grafana با کاربر `grafana_reader` به MySQL وصل می‌شود که **
 - **روز = روز تهران.** MySQL روی UTC است ولی ووکامرس `post_date` را به وقت تهران ذخیره می‌کند. منبع داده‌ی MySQL در Grafana جلسه را روی `+03:30` می‌گذارد تا `CURDATE()` و گروه‌بندی روزانه روز تهران باشد.
 - **مبلغ‌ها به تومان** (`woocommerce_currency = IRT`).
 - **«پرداخت‌شده»** = `processing`، `completed`، `on-hold` و وضعیت‌های باسلام (`wc-bslm-completed`، `wc-bslm-shipping`، `wc-bslm-preparation`).
+- چند سفارش تاریخ نامعتبر دارند (سال 2648). پنل «آخرین سفارش» تاریخ‌های آینده را نادیده می‌گیرد؛ بقیه‌ی پنل‌ها فقط بازه‌ی انتخابی را می‌خوانند و این‌ها را نمی‌بینند.
 - جدول آماری خود ووکامرس (`wp_wc_order_stats`) ناقص است (حدود ۹۰۰ از ۲۰ هزار سفارش، و چند تاریخ نامعتبر مثل سال 2648)، برای همین از آن استفاده نکردیم.
 - داشبورد فروش هر ۱۵ دقیقه تازه می‌شود تا بار روی دیتابیس سایت کم بماند.
 - **دیتابیس سایت جدید کپی حدود ۳ دسامبر است**؛ تا وقتی تازه نشود یا سایت جدید خودش سفارش نگیرد، آخرین سفارش همان تاریخ است.
@@ -198,7 +199,7 @@ Docker Hub مستقیم در دسترس نیست. image‌ها از میروره
 | --- | --- |
 | prometheus، alertmanager، grafana، node_exporter، blackbox_exporter | `docker.abrha.net/...` |
 | mysqld_exporter | `docker.arvancloud.ir/prom/mysqld-exporter` (در `docker.abrha.net` نیست) |
-| cAdvisor | از باینری رسمی GitHub ساخته می‌شود (`monitoring/exporters/cadvisor/`)، با بررسی SHA-256 منتشرشده در release notes. هیچ میروری `gcr.io/cadvisor` را ندارد و image قدیمی `google/cadvisor` مال ۲۰۱۹ است. |
+| cAdvisor | از باینری رسمی GitHub ساخته می‌شود (`monitoring/exporters/cadvisor/`)، با بررسی SHA-256 که GitHub برای همان فایل منتشر می‌کند. هیچ میروری `gcr.io/cadvisor` را ندارد و image قدیمی `google/cadvisor` مال ۲۰۱۹ است. **حداقل v0.53 لازم است:** Docker 29 روی سرور از containerd image store استفاده می‌کند و نسخه‌های قدیمی‌تر هیچ کانتینری نمی‌بینند (`failed to identify the read-write layer ID`). |
 | redis_exporter | از باینری رسمی GitHub ساخته می‌شود (`monitoring/exporters/redis_exporter/`)، با بررسی `sha256sums.txt` همان release. هیچ‌کدام از دو میرور آن را ندارند. |
 
 ارتقا: نسخه را در `docker-compose.yml` (یا `VERSION` و `SHA256` در Dockerfile) عوض کن.

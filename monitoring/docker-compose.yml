@@ -94,7 +94,7 @@ services:
   cadvisor:
     <<: *defaults
     build: ./exporters/cadvisor
-    image: lara-cadvisor:v0.52.1
+    image: lara-cadvisor:v0.61.1
     privileged: true
     devices:
       - /dev/kmsg
