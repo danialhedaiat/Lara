@@ -60,6 +60,8 @@ services:
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
       GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
       GF_NEWS_NEWS_FEED_ENABLED: "false"
+      # Grafana 12 downloads some app plugins on start; grafana.com refuses (403) from here.
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
       GF_DATE_FORMATS_DEFAULT_TIMEZONE: Asia/Tehran
       # Read by provisioning/datasources/datasources.yml
       GRAFANA_MYSQL_PASSWORD: ${GRAFANA_MYSQL_PASSWORD:?Run monitoring/setup.sh first}

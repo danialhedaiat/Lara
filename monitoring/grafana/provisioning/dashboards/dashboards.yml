@@ -17,7 +17,8 @@ providers:
 
   - name: lara-sales
     folder: فروش لارا
-    folderUid: lara-sales
+    # Not "lara-sales": folders and dashboards share one uid space in Grafana.
+    folderUid: lara-sales-folder
     type: file
     disableDeletion: true
     allowUiUpdates: true
