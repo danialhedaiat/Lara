@@ -41,6 +41,8 @@ services:
       - --storage.path=/alertmanager
     volumes:
       - ./alertmanager:/etc/alertmanager:ro
+      # Bale bot token (monitoring/bale/token, not in git). See docs/monitoring.md.
+      - ./bale:/etc/bale:ro
       - alertmanager_data:/alertmanager
     ports:
       - "127.0.0.1:9093:9093"
@@ -144,6 +146,27 @@ services:
     volumes:
       - ./blackbox:/etc/blackbox_exporter:ro
     mem_limit: 64m
+
+  # Daily sales summary to a Bale chat (monitoring/reports/sales_report.py). Uses the
+  # lara_webhook image for Python + PyMySQL, so build the main stack first. Reads only the
+  # grafana_reader views. Sends nothing until BALE_SALES_CHAT_ID is set in monitoring/.env.
+  sales_report:
+    <<: *defaults
+    image: lara-webhook:local
+    command: ["python", "/reports/sales_report.py"]
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_USER: grafana_reader
+      MYSQL_PASSWORD: ${GRAFANA_MYSQL_PASSWORD}
+      MYSQL_DATABASE: ${LARA_DB_NAME}
+      BALE_TOKEN_FILE: /etc/bale/token
+      BALE_SALES_CHAT_ID: ${BALE_SALES_CHAT_ID:-}
+      REPORT_TIME: ${REPORT_TIME:-09:00}
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./reports:/reports:ro
+      - ./bale:/etc/bale:ro
+    mem_limit: 128m
 
 networks:
   lara:

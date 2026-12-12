@@ -1,0 +1,5 @@
+{{/* Plain-text alert message for Bale (no parse mode). */}}
+{{ define "bale.message" -}}
+{{ if eq .Status "firing" }}🔴{{ else }}✅{{ end }} {{ .CommonLabels.alertname }}{{ if eq .Status "resolved" }} — resolved{{ end }}
+{{ range .Alerts }}• {{ .Annotations.summary }}
+{{ end }}{{- end }}

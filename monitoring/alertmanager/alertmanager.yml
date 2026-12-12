@@ -1,5 +1,8 @@
-# Where alerts go. For now nowhere ("null"): they are visible in Prometheus and Grafana.
-# To send them to Telegram, see docs/monitoring.md ("هشدار در تلگرام").
+# Where alerts go. Until a Bale chat is set up: nowhere ("null"); alerts are still
+# visible in Prometheus and Grafana. Setup: docs/monitoring.md ("هشدار در بله").
+templates:
+  - /etc/alertmanager/*.tmpl
+
 route:
   receiver: "null"
   group_by: [alertname, job, name, instance]

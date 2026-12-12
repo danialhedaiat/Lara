@@ -132,30 +132,54 @@ ssh -t lara-vps "cd /srv/lara && sh monitoring/grafana-sales-access.sh"
 
 دیدن هشدارهای فعال: Grafana ← Alerting، یا Prometheus در `http://127.0.0.1:9090/alerts` (با تونل SSH).
 
-### هشدار در تلگرام (هنوز فعال نیست)
+### هشدار و گزارش در بله
 
-1. با `@BotFather` یک ربات بساز و توکنش را بگیر. ربات را به گروه یا کانالی که می‌خواهی اضافه کن و `chat_id` را پیدا کن.
-2. روی سرور توکن را در یک فایل بگذار (خودت، نه در git):
+تلگرام از سرور در دسترس نیست (فیلتر). API ربات **بله** (`tapi.bale.ai`) همان قالب API تلگرام را دارد و از سرور باز است، پس هم Alertmanager و هم گزارش فروش به بله می‌فرستند.
+
+ربات کسی را «نمی‌شناسد»: فقط به `chat_id`هایی پیام می‌دهد که این‌جا تنظیم شده‌اند. تفکیک با گروه است:
+
+| چه | کجا |
+| --- | --- |
+| هشدارهای فنی (Alertmanager) | گروه فنی، `chat_id` در `monitoring/alertmanager/alertmanager.yml` |
+| گزارش روزانه‌ی فروش (`sales_report`) | گروه فروش، `BALE_SALES_CHAT_ID` در `monitoring/.env` |
+
+هر کس در گروه باشد پیام را می‌بیند؛ کسی که خودش ربات را Start کند چیزی نمی‌گیرد. ربات فقط می‌فرستد و به پیام‌ها جواب نمی‌دهد.
+
+**راه‌اندازی:**
+
+1. در بله با `@BotFather` ربات بساز و توکن را بگیر.
+2. توکن را روی سرور بگذار (خودت؛ در git نمی‌رود):
    ```bash
-   install -m 600 /dev/null /srv/lara/monitoring/alertmanager/telegram_token
-   nano /srv/lara/monitoring/alertmanager/telegram_token
+   install -m 644 /dev/null /srv/lara/monitoring/bale/token
+   nano /srv/lara/monitoring/bale/token
    ```
-   این مسیر از قبل در `.gitignore` است و commit نمی‌شود.
-3. در `monitoring/alertmanager/alertmanager.yml` گیرنده را عوض کن:
+   دسترسی 644 لازم است چون Alertmanager با کاربر `nobody` اجرا می‌شود. روی این سرور کاربر دیگری جز deploy نیست.
+3. گروه فنی و گروه فروش را بساز، ربات را عضو هر دو کن و در هر گروه یک پیام بفرست. بعد `chat_id`ها:
+   ```bash
+   cd /srv/lara && docker compose -f monitoring/docker-compose.yml --env-file monitoring/.env run --rm sales_report python /reports/sales_report.py --chats
+   ```
+4. گزارش فروش: `BALE_SALES_CHAT_ID=<id گروه فروش>` (و اگر خواستی `REPORT_TIME=09:00`) را در `monitoring/.env` بگذار و `up -d sales_report`.
+   - پیش‌نمایش بدون ارسال: `... run --rm sales_report python /reports/sales_report.py --print --date 2026-12-02`
+   - یک بار ارسال همین حالا: همان با `--send`
+   - هر روز ساعت `REPORT_TIME` (وقت تهران) گزارش **دیروز** را می‌فرستد: تعداد سفارش و فروش (پرداخت‌شده‌ها، همان وضعیت‌های داشبورد)، مقایسه با همان روز هفته‌ی قبل، میانگین سفارش، لغوشده‌ها، ۵ محصول پرفروش. تاریخ شمسی.
+   - این سرویس از image `lara-webhook:local` (پایتون و PyMySQL) استفاده می‌کند؛ اول باید پشته‌ی اصلی build شده باشد.
+5. هشدارهای فنی: در `monitoring/alertmanager/alertmanager.yml` گیرنده را `bale` کن:
    ```yaml
    route:
-     receiver: telegram
+     receiver: bale
      # ... بقیه مثل قبل
    receivers:
-     - name: telegram
+     - name: "null"
+     - name: bale
        telegram_configs:
-         - bot_token_file: /etc/alertmanager/telegram_token
-           chat_id: -1001234567890
-           parse_mode: HTML
+         - api_url: https://tapi.bale.ai
+           bot_token_file: /etc/bale/token
+           chat_id: <id گروه فنی>
+           parse_mode: ""
+           message: '{{ template "bale.message" . }}'
+           send_resolved: true
    ```
-4. `docker compose -f monitoring/docker-compose.yml --env-file monitoring/.env restart alertmanager`
-
-دسترسی سرور به `api.telegram.org` را قبلش چک کن؛ اگر بسته بود، باید از پروکسی استفاده شود (`http_config.proxy_url`).
+   متن پیام در `monitoring/alertmanager/bale.tmpl` است. بعد: `restart alertmanager`.
 
 ## راه‌اندازی روی سرور
 
