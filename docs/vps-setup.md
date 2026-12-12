@@ -179,7 +179,7 @@ docker exec -w /var/www/html lara-wordpress-1 php -d display_errors=1 -r '$_SERV
 
 - [ ] بستن پورت `3307` MySQL (bind روی `127.0.0.1`)
 - [ ] محدود کردن پنل Nginx Proxy Manager روی پورت `81` (`NGINX_ADMIN_BIND=127.0.0.1` و تونل SSH، یا قانون `DOCKER-USER`)
-- [ ] عوض کردن رمز ادمین وردپرس، رمز دیتابیس و کلیدهای امنیتی (salts) بعد از ماجرای backdoor (`docs/backdoor-8528-report.md`)
+- [ ] بعد از انتقال نهایی: حذف کاربران قبلی پنل وردپرس و ساخت کاربر تازه فقط برای افراد لازم، و عوض کردن رمز دیتابیس؛ رمزهای محیط stage فعلاً عوض نمی‌شوند ([مراحل](backdoor-8528-report.md))
 - [ ] شناسایی خط ۲ `authorized_keys` کاربر `deploy` و برداشتنش بعد از انتقال بکاپ
 - [x] `SYNC_RESERVE_OPEN_ORDERS` روشن شد (2026-12-08). سفارش‌های کهنه‌ی دیتابیس کپی‌شده هنوز شمرده می‌شوند؛ `docs/rahkaran-sync.md`، بخش «کارهای باز».
 - [ ] بررسی دو ردیف باقی‌مانده در `wp_options` که هنوز IP قدیمی را دارند
