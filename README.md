@@ -40,3 +40,4 @@ Docs are in [`docs/`](docs/) (Persian):
 - [Rahkaran stock/price sync](docs/rahkaran-sync.md): how the `lara_sync` service works (currently switched off), stock from Doman + Sana, prices from Rahkaran, open-order reservation, manual runs through `api.new.larastores.ir`, dry-run results and enabling writes.
 - [Rahkaran change-feed request](docs/rahkaran-change-feed-request.md): the fields we read from Rahkaran today and the "changed since" service we asked the Rahkaran team for.
 - [Monitoring](docs/monitoring.md): Prometheus + Grafana + Alertmanager in `monitoring/`, what each exporter measures, the Lara overview and sales dashboards, alert rules, sales-only Grafana users, setup, and alerts plus the daily sales report in Bale.
+- [Guest page cache](docs/page-cache.md): the Nginx Proxy Manager cache for public pages and APIs, what is never cached, how fast changes show up, purging and turning it off.

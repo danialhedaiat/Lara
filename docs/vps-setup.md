@@ -30,7 +30,7 @@ rabbitmq ◄── lara_worker (فاکتور سفارش‌ها، صف woocommerc
 | --- | --- | --- |
 | `wordpress` | سایت فروشگاه | روشن |
 | `mysql` | دیتابیس وردپرس (MySQL 8.0، ساعت UTC؛ `post_date` به وقت تهران) | روشن |
-| `nginx_proxy_manager` | پروکسی و گواهی SSL | روشن |
+| `nginx_proxy_manager` | پروکسی، گواهی SSL و کش صفحه برای مهمان‌ها ([page-cache.md](page-cache.md)) | روشن |
 | `lara_webhook` | API: `/health`، `/sync/rahkaran/*`، وب‌هوک سفارش ووکامرس؛ متریک Prometheus روی پورت داخلی 9101 | روشن |
 | `lara_sync` | همگام‌سازی موجودی و قیمت از راهکاران ([rahkaran-sync.md](rahkaran-sync.md)) | **خاموش** به درخواست کاربر؛ `SYNC_ENABLED=false` |
 | `lara_worker` | ساختن فاکتور راهکاران از سفارش سایت | **اجرا نمی‌شود**؛ هنوز idempotency ندارد و نباید روی سفارش واقعی روشن شود |

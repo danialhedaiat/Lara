@@ -276,4 +276,5 @@ Docker Hub مستقیم در دسترس نیست. image‌ها از میروره
 - **وردپرس و Nginx Proxy Manager** متریک داخلی ندارند؛ فقط از بیرون (blackbox) و از cAdvisor دیده می‌شوند.
 - **Celery:** celery-exporter فعلاً اضافه نشده (`lara_sync` و `lara_worker` خاموش‌اند و متریک سینک از گزارش Redis می‌آید). وقتی `lara_worker` روشن شد، اضافه کردنش (image `docker.abrha.net/danihodovic/celery-exporter` در دسترس است) به همراه `worker_send_task_events` بررسی شود.
 - **تلگرام** از سرور در دسترس نیست؛ برای همین هشدار و گزارش به بله می‌رود.
+- **کش صفحه:** `https://new.larastores.ir/` معمولاً از کش جواب می‌گیرد ([page-cache.md](page-cache.md))؛ سرعت خود وردپرس را پروب `https://new.larastores.ir/?nocache=1` نشان می‌دهد.
 - **لاگ‌ها:** هنوز نه. قدم بعد Loki است تا لاگ‌ها هم در Grafana باشند.
