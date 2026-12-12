@@ -147,6 +147,12 @@ SQL
 docker exec -w /var/www/html lara-wordpress-1 php -d display_errors=1 -r '$_SERVER["HTTP_HOST"]="x";$_SERVER["REQUEST_URI"]="/";$_SERVER["REQUEST_METHOD"]="GET"; include "index.php";' 2>&1 | grep -iE "fatal|warning"
 ```
 
+### آدرس عکس‌ها در دیتابیس (2026-12-12)
+
+دیتابیس کپی سایت اصلی است، پس تنظیمات قالب، صفحه‌های صفحه‌ساز بوم و نوشته‌ها عکس‌ها را از `larastores.ir` می‌گرفتند، در حالی که خود فایل‌ها روی این سرور هم بودند. ۲۹۸ آدرس `/wp-content/uploads/` به `new.larastores.ir` عوض شد (`custom_theme_options`، `_boom_doc` و نوشته‌های منتشرشده). بکاپ ردیف‌ها: `/srv/lara/backups/old-image-urls-2026-12-12.sql` روی سرور.
+
+اگر دیتابیس در انتقال نهایی از بکاپ تازه import شود، آدرس‌ها خودشان `larastores.ir` و درست‌اند. اگر **همین** دیتابیس نگه داشته شود، `new.larastores.ir` باید در همین سه جا به `larastores.ir` برگردد. `custom_theme_options` سریالایز شده است؛ با `REPLACE` ساده‌ی SQL عوضش نکن.
+
 ## انتقال نهایی از هاست فعلی
 
 سایت اصلی الان روی یک هاست ابری است که SSH ندارد؛ فقط بکاپ شبانه‌اش را می‌شود دانلود کرد. پس دیتابیس این سرور را مدام تازه نمی‌کنیم و انتقال یک بار در آخر انجام می‌شود:
