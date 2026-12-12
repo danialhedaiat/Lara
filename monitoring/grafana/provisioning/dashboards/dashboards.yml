@@ -1,13 +1,25 @@
 apiVersion: 1
 
+# Two folders so access can differ: "Lara" (system dashboards, admins only) and
+# "فروش لارا" (the sales dashboard, also for the sales team). Folder permissions are set
+# in Grafana itself (docs/monitoring.md, "کاربر فقط فروش"); they are not in these files.
 providers:
-  - name: lara
+  - name: lara-system
     folder: Lara
+    folderUid: lara
     type: file
     disableDeletion: true
     # Edits made in the UI are kept until the JSON file here changes; to keep a change
     # for good, export the dashboard JSON into monitoring/grafana/dashboards/.
     allowUiUpdates: true
     options:
-      path: /var/lib/grafana/dashboards
-      foldersFromFilesStructure: false
+      path: /var/lib/grafana/dashboards/system
+
+  - name: lara-sales
+    folder: فروش لارا
+    folderUid: lara-sales
+    type: file
+    disableDeletion: true
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards/sales
