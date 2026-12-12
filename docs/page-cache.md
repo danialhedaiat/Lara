@@ -21,7 +21,7 @@
 - دامنه `new.larastores.ir`، `larastores.ir` یا `www.larastores.ir` باشد.
 - GET یا HEAD، بدون هدر `Authorization` و `X-HTTP-Method-Override`.
 - صفحه‌ی عمومی **بدون query string** (صفحه‌ی اصلی، فروشگاه، محصول، دسته، برند، وبلاگ، ...) یا API عمومی فهرست‌شده در فایل.
-- کوکی نداشته باشد، یا فقط کوکی آمار، `me=notlogin`، `itemsCart` و `cartPolaris` (سبد قالب بوم که فقط جاوااسکریپت می‌خواند).
+- کوکی نداشته باشد، یا فقط کوکی آمار، باقی‌مانده‌ی بی‌اثر صفحه‌ی ورود وردپرس (`wordpress_test_cookie`، `wp-settings-*`، `wp_lang`)، `me=notlogin`، `itemsCart` و `cartPolaris` (سبد قالب بوم که فقط جاوااسکریپت می‌خواند).
 - جواب 200 باشد، `Set-Cookie` و `Cache-Control: no-cache/private` نداشته باشد و خالی نباشد.
 
 سبد، پرداخت، حساب کاربری، ورود، پنل مدیریت، برگشت از درگاه، موجودی لحظه‌ای (`effective-stock`) و کاربر واردشده هیچ‌وقت کش نمی‌شوند.
@@ -48,7 +48,7 @@ docker exec lara-nginx_proxy_manager-1 sh -c 'rm -rf /var/lib/nginx/cache/lara/*
 docker exec lara-nginx_proxy_manager-1 sh -c 'nginx -t && nginx -s reload'
 ```
 
-دیدن وضعیت یک صفحه: هدر `X-Lara-Cache` در تب Network مرورگر. `HIT`، `STALE` و `UPDATING` یعنی از کش؛ `MISS` یعنی تازه ساخته شد؛ نبودن هدر یعنی کش دخالتی نداشت. همین وضعیت در `/data/logs/proxy-host-1_access.log` هم هست.
+دیدن وضعیت یک صفحه: هدر `X-Lara-Cache` در تب Network مرورگر. `HIT`، `STALE` و `UPDATING` یعنی از کش؛ `MISS` یعنی تازه ساخته شد؛ `SKIP <اسم کوکی>` یعنی صفحه قابل کش بود ولی آن کوکی جلویش را گرفت (مثلاً کاربر واردشده)؛ نبودن هدر یعنی کش دخالتی نداشت. همین وضعیت در `/data/logs/proxy-host-1_access.log` هم هست.
 
 خاموش کردن اضطراری: در `http_top.conf` دو خط `lara-pages` در `map` آخر را به `off` تغییر بده و reload کن.
 
