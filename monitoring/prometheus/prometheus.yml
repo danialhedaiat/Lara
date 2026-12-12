@@ -30,11 +30,16 @@ scrape_configs:
     static_configs:
       - targets: ["node_exporter:9100"]
 
-  # Every container: running or not, CPU, memory.
+  # Every container: running or not, CPU, memory. Only Lara's: the happic project on the
+  # same server is dropped here, so its containers are never stored.
   - job_name: cadvisor
     scrape_interval: 30s
     static_configs:
       - targets: ["cadvisor:8080"]
+    metric_relabel_configs:
+      - source_labels: [name]
+        regex: happic-.+
+        action: drop
 
   - job_name: mysql
     static_configs:

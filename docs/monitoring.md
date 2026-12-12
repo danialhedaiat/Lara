@@ -22,7 +22,7 @@
 | job در Prometheus | منبع | نمونه |
 | --- | --- | --- |
 | `node` | node_exporter | CPU، رم، دیسک، load سرور |
-| `cadvisor` | cAdvisor | هر کانتینر: روشن است؟ CPU، رم، تعداد ری‌استارت |
+| `cadvisor` | cAdvisor | هر کانتینر: روشن است؟ CPU، رم، تعداد ری‌استارت. کانتینرهای پروژه‌ی happic (روی همین سرور) در `prometheus.yml` حذف می‌شوند و ذخیره نمی‌شوند. |
 | `mysql` | mysqld_exporter | کوئری در ثانیه، کوئری کند، اتصال‌ها، آمار performance_schema |
 | `redis` | redis_exporter | حافظه، دستور در ثانیه |
 | `rabbitmq`، `rabbitmq_queues` | پلاگین `rabbitmq_prometheus` (پورت 15692) | پیام‌های منتظر هر صف |

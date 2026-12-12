@@ -639,7 +639,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "node_load5 / count(node_cpu_seconds_total{mode=\"idle\"})",
+     "expr": "node_load5 / scalar(count(node_cpu_seconds_total{mode=\"idle\"}))",
      "legendFormat": "",
      "refId": "A",
      "instant": true,
@@ -707,7 +707,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name!=\"\"}[2m]))",
+     "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name=~\"lara-.+\"}[2m]))",
      "legendFormat": "{{name}}",
      "refId": "A"
     }
@@ -751,7 +751,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum by (name) (container_memory_working_set_bytes{name!=\"\"})",
+     "expr": "sum by (name) (container_memory_working_set_bytes{name=~\"lara-.+\"})",
      "legendFormat": "{{name}}",
      "refId": "A"
     }
