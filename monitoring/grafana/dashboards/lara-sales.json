@@ -1,0 +1,900 @@
+{
+ "id": null,
+ "uid": "lara-sales",
+ "title": "Lara – فروش",
+ "description": "Orders and products from the WordPress database (read-only views lara_grafana_*). Days are Tehran days; amounts in Toman. Paid = processing, completed, on-hold and the Basalam (bslm) statuses.",
+ "tags": [
+  "lara",
+  "sales"
+ ],
+ "timezone": "Asia/Tehran",
+ "editable": true,
+ "graphTooltip": 1,
+ "refresh": "15m",
+ "schemaVersion": 41,
+ "time": {
+  "from": "now-30d",
+  "to": "now"
+ },
+ "templating": {
+  "list": []
+ },
+ "annotations": {
+  "list": []
+ },
+ "panels": [
+  {
+   "type": "row",
+   "title": "امروز (به وقت تهران)",
+   "id": 1,
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 0
+   },
+   "panels": []
+  },
+  {
+   "type": "stat",
+   "title": "سفارش‌های امروز",
+   "id": 2,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 0,
+    "y": 1
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT COUNT(*) AS value FROM lara_grafana_orders WHERE created_at >= CURDATE() AND status IN ('wc-processing','wc-completed','wc-on-hold','wc-bslm-completed','wc-bslm-shipping','wc-bslm-preparation')",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto",
+    "orientation": "auto"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "فروش امروز (تومان)",
+   "id": 3,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 6,
+    "y": 1
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT COALESCE(SUM(total), 0) AS value FROM lara_grafana_orders WHERE created_at >= CURDATE() AND status IN ('wc-processing','wc-completed','wc-on-hold','wc-bslm-completed','wc-bslm-shipping','wc-bslm-preparation')",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto",
+    "orientation": "auto"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "در حال پردازش (۳۰ روز اخیر)",
+   "id": 4,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 12,
+    "y": 1
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT COUNT(*) AS value FROM lara_grafana_orders WHERE status = 'wc-processing' AND created_at >= NOW() - INTERVAL 30 DAY",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto",
+    "orientation": "auto"
+   },
+   "description": "Orders waiting to be prepared. These are also deducted from the site stock (SYNC_RESERVE_OPEN_ORDERS)."
+  },
+  {
+   "type": "stat",
+   "title": "آخرین سفارش",
+   "id": 5,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 18,
+    "y": 1
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT MAX(created_at) AS value FROM lara_grafana_orders",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto",
+    "orientation": "auto"
+   },
+   "description": "If this is old, the site is not taking orders (or this database is a copy)."
+  },
+  {
+   "type": "row",
+   "title": "بازه‌ی انتخاب‌شده",
+   "id": 6,
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 5
+   },
+   "panels": []
+  },
+  {
+   "type": "stat",
+   "title": "تعداد سفارش",
+   "id": 7,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 0,
+    "y": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT COUNT(*) AS value FROM lara_grafana_orders WHERE created_at BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo()) AND status IN ('wc-processing','wc-completed','wc-on-hold','wc-bslm-completed','wc-bslm-shipping','wc-bslm-preparation')",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto",
+    "orientation": "auto"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "فروش (تومان)",
+   "id": 8,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 6,
+    "y": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT COALESCE(SUM(total), 0) AS value FROM lara_grafana_orders WHERE created_at BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo()) AND status IN ('wc-processing','wc-completed','wc-on-hold','wc-bslm-completed','wc-bslm-shipping','wc-bslm-preparation')",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto",
+    "orientation": "auto"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "میانگین هر سفارش (تومان)",
+   "id": 9,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 12,
+    "y": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT COALESCE(ROUND(AVG(total)), 0) AS value FROM lara_grafana_orders WHERE created_at BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo()) AND status IN ('wc-processing','wc-completed','wc-on-hold','wc-bslm-completed','wc-bslm-shipping','wc-bslm-preparation')",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto",
+    "orientation": "auto"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "لغو و ناموفق",
+   "id": 10,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 18,
+    "y": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT COUNT(*) AS value FROM lara_grafana_orders WHERE created_at BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo()) AND status IN ('wc-cancelled','wc-failed','wc-refunded','wc-bslm-rejected')",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto",
+    "orientation": "auto"
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "فروش روزانه (تومان)",
+   "id": 11,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 10
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT UNIX_TIMESTAMP(DATE(created_at)) AS time, SUM(total) AS 'فروش' FROM lara_grafana_orders WHERE created_at BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo()) AND status IN ('wc-processing','wc-completed','wc-on-hold','wc-bslm-completed','wc-bslm-shipping','wc-bslm-preparation') GROUP BY DATE(created_at) ORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 70,
+      "lineWidth": 1,
+      "barAlignment": 0
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "تعداد سفارش روزانه",
+   "id": 12,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 10
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT UNIX_TIMESTAMP(DATE(created_at)) AS time, COUNT(*) AS 'سفارش' FROM lara_grafana_orders WHERE created_at BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo()) AND status IN ('wc-processing','wc-completed','wc-on-hold','wc-bslm-completed','wc-bslm-shipping','wc-bslm-preparation') GROUP BY DATE(created_at) ORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 70,
+      "lineWidth": 1,
+      "barAlignment": 0
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "piechart",
+   "title": "سفارش‌ها بر اساس وضعیت",
+   "id": 13,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 8,
+    "x": 0,
+    "y": 18
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT REPLACE(status, 'wc-', '') AS metric, COUNT(*) AS value FROM lara_grafana_orders WHERE created_at BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo()) GROUP BY status ORDER BY value DESC",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": true
+    },
+    "pieType": "donut",
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "values": [
+      "value"
+     ]
+    }
+   }
+  },
+  {
+   "type": "barchart",
+   "title": "سفارش بر اساس ساعت روز",
+   "id": 14,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 16,
+    "x": 8,
+    "y": 18
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT LPAD(HOUR(created_at), 2, '0') AS 'ساعت', COUNT(*) AS 'سفارش' FROM lara_grafana_orders WHERE created_at BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo()) AND status IN ('wc-processing','wc-completed','wc-on-hold','wc-bslm-completed','wc-bslm-shipping','wc-bslm-preparation') GROUP BY HOUR(created_at) ORDER BY HOUR(created_at)",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "xField": "ساعت",
+    "orientation": "vertical",
+    "legend": {
+     "showLegend": false
+    },
+    "barWidth": 0.8
+   }
+  },
+  {
+   "type": "table",
+   "title": "پرفروش‌ترین محصولات",
+   "id": 15,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 10,
+    "w": 12,
+    "x": 0,
+    "y": 27
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT product_name AS 'محصول', SUM(qty) AS 'تعداد', SUM(line_total) AS 'مبلغ (تومان)' FROM lara_grafana_order_lines WHERE created_at BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo()) AND status IN ('wc-processing','wc-completed','wc-on-hold','wc-bslm-completed','wc-bslm-shipping','wc-bslm-preparation') GROUP BY product_id, product_name ORDER BY SUM(qty) DESC LIMIT 20",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "showHeader": true
+   }
+  },
+  {
+   "type": "table",
+   "title": "موجودی کم (۱ تا ۳)",
+   "id": 16,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 10,
+    "w": 12,
+    "x": 12,
+    "y": 27
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT name AS 'محصول', sku AS 'SKU', stock_quantity AS 'موجودی' FROM lara_grafana_products WHERE status = 'publish' AND stock_status = 'instock' AND stock_quantity BETWEEN 1 AND 3 ORDER BY stock_quantity, name LIMIT 100",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "showHeader": true
+   }
+  },
+  {
+   "type": "row",
+   "title": "محصولات",
+   "id": 17,
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 37
+   },
+   "panels": []
+  },
+  {
+   "type": "stat",
+   "title": "محصول منتشرشده",
+   "id": 18,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 0,
+    "y": 38
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT COUNT(*) AS value FROM lara_grafana_products WHERE type = 'product' AND status = 'publish'",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto",
+    "orientation": "auto"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "ناموجود (منتشرشده)",
+   "id": 19,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 6,
+    "y": 38
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT COUNT(*) AS value FROM lara_grafana_products WHERE status = 'publish' AND stock_status = 'outofstock'",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto",
+    "orientation": "auto"
+   },
+   "description": "Products and variations."
+  },
+  {
+   "type": "stat",
+   "title": "در حراج",
+   "id": 20,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 12,
+    "y": 38
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT COUNT(*) AS value FROM lara_grafana_products WHERE status = 'publish' AND onsale = 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto",
+    "orientation": "auto"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "بدون قیمت",
+   "id": 21,
+   "datasource": {
+    "type": "mysql",
+    "uid": "wordpress-mysql"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 18,
+    "y": 38
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "mysql",
+      "uid": "wordpress-mysql"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT COUNT(*) AS value FROM lara_grafana_products WHERE status = 'publish' AND (max_price IS NULL OR max_price = 0)",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto",
+    "orientation": "auto"
+   }
+  }
+ ]
+}

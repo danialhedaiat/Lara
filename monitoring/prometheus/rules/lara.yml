@@ -1,0 +1,126 @@
+# Alert rules. They show under Alerts in Prometheus (:9090/alerts) and Grafana; they reach
+# Telegram only once Alertmanager has a receiver (docs/monitoring.md).
+groups:
+  - name: availability
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "Prometheus cannot scrape {{ $labels.job }} ({{ $labels.instance }})"
+
+      # cAdvisor stops reporting a container once it is gone, so check for absence.
+      # lara_sync and lara_worker are left out: they are stopped on purpose for now.
+      - alert: ContainerDown
+        expr: |
+          absent_over_time(container_last_seen{name="lara-mysql-1"}[2m])
+          or absent_over_time(container_last_seen{name="lara-redis-1"}[2m])
+          or absent_over_time(container_last_seen{name="lara-rabbitmq-1"}[2m])
+          or absent_over_time(container_last_seen{name="lara-wordpress-1"}[2m])
+          or absent_over_time(container_last_seen{name="lara-lara_webhook-1"}[2m])
+          or absent_over_time(container_last_seen{name="lara-nginx_proxy_manager-1"}[2m])
+        labels: {severity: critical}
+        annotations:
+          summary: "Container {{ $labels.name }} is not running"
+
+      - alert: ContainerRestarting
+        expr: changes(container_start_time_seconds{name=~"lara-.*"}[15m]) > 2
+        labels: {severity: warning}
+        annotations:
+          summary: "Container {{ $labels.name }} restarted {{ $value }} times in 15 minutes"
+
+      - alert: SiteDown
+        expr: probe_success{job="blackbox_http"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.instance }} is not answering"
+
+      - alert: SiteSlow
+        expr: probe_duration_seconds{job="blackbox_http"} > 5
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.instance }} takes {{ $value | humanize }}s to answer"
+
+      - alert: CertificateExpiresSoon
+        expr: probe_ssl_earliest_cert_expiry{job="blackbox_http"} - time() < 14 * 86400
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "SSL certificate of {{ $labels.instance }} expires in {{ $value | humanizeDuration }}"
+
+  - name: server
+    rules:
+      - alert: DiskAlmostFull
+        expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 0.15
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Disk / has {{ $value | humanizePercentage }} free"
+
+      - alert: MemoryLow
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Only {{ $value | humanizePercentage }} of memory is available"
+
+      - alert: CpuBusy
+        expr: 1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.90
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "CPU has been above 90% for 15 minutes"
+
+  - name: services
+    rules:
+      - alert: MySQLDown
+        expr: mysql_up == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "mysqld_exporter cannot reach MySQL"
+
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "redis_exporter cannot reach Redis"
+
+      - alert: QueueBacklog
+        expr: rabbitmq_detailed_queue_messages_ready > 100
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "RabbitMQ queue {{ $labels.queue }} has {{ $value }} messages waiting"
+
+      - alert: ApiErrors
+        expr: sum(rate(lara_http_requests_total{status=~"5.."}[5m])) > 0.1
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "The API returns 5xx errors ({{ $value | humanize }}/s)"
+
+  - name: rahkaran_sync
+    rules:
+      # Only while the sync is switched on (SYNC_ENABLED=true).
+      - alert: StockSyncStale
+        expr: lara_sync_enabled == 1 and on() (time() - lara_sync_last_finished_timestamp_seconds{job="stock"}) > 1800
+        labels: {severity: warning}
+        annotations:
+          summary: "The stock sync has not finished a run for {{ $value | humanizeDuration }}"
+
+      - alert: CatalogSyncStale
+        expr: lara_sync_enabled == 1 and on() (time() - lara_sync_last_finished_timestamp_seconds{job="catalog"}) > 3600
+        labels: {severity: warning}
+        annotations:
+          summary: "The price/catalog sync has not finished a run for {{ $value | humanizeDuration }}"
+
+      - alert: SyncWriteErrors
+        expr: lara_sync_last_write_errors > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "The last {{ $labels.job }} sync could not write {{ $value }} products"

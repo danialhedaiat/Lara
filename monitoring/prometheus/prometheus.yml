@@ -1,0 +1,84 @@
+# What Prometheus scrapes. Every target is reached by its service name on lara_default.
+# Reload after editing: curl -X POST http://127.0.0.1:9090/-/reload (on the server).
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["alertmanager:9093"]
+
+  - job_name: grafana
+    static_configs:
+      - targets: ["grafana:3000"]
+
+  # The server itself: CPU, memory, disk.
+  - job_name: node
+    static_configs:
+      - targets: ["node_exporter:9100"]
+
+  # Every container: running or not, CPU, memory.
+  - job_name: cadvisor
+    scrape_interval: 30s
+    static_configs:
+      - targets: ["cadvisor:8080"]
+
+  - job_name: mysql
+    static_configs:
+      - targets: ["mysqld_exporter:9104"]
+
+  - job_name: redis
+    static_configs:
+      - targets: ["redis_exporter:9121"]
+
+  # RabbitMQ's built-in rabbitmq_prometheus plugin: node totals...
+  - job_name: rabbitmq
+    static_configs:
+      - targets: ["rabbitmq:15692"]
+
+  # ...and messages / consumers per queue.
+  - job_name: rabbitmq_queues
+    metrics_path: /metrics/detailed
+    params:
+      family: [queue_coarse_metrics, queue_consumer_count]
+    static_configs:
+      - targets: ["rabbitmq:15692"]
+
+  # Lara_webhook: HTTP requests and the Rahkaran sync reports (app/core/metrics.py).
+  - job_name: lara_webhook
+    static_configs:
+      - targets: ["lara_webhook:9101"]
+
+  # The public site and API, probed from outside through Nginx Proxy Manager.
+  - job_name: blackbox_http
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - https://new.larastores.ir/
+          - https://api.new.larastores.ir/health
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox_exporter:9115
+
+  - job_name: blackbox_exporter
+    static_configs:
+      - targets: ["blackbox_exporter:9115"]

@@ -1,0 +1,154 @@
+# Monitoring for the Lara stack: Prometheus + Grafana + Alertmanager and exporters.
+# A separate Compose project, so `docker compose up` of the main stack never touches it
+# (and the other way round). It joins the main stack's network (lara_default) to reach
+# mysql, redis, rabbitmq and lara_webhook by name; Nginx Proxy Manager reaches grafana:3000
+# the same way. Nothing here is published on a public interface.
+#
+# From /srv/lara (see docs/monitoring.md):
+#   sh monitoring/setup.sh            # once: passwords + MySQL users
+#   docker compose -f monitoring/docker-compose.yml --env-file monitoring/.env up -d --build
+name: lara-monitoring
+
+x-defaults: &defaults
+  restart: unless-stopped
+  networks: [lara]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  prometheus:
+    <<: *defaults
+    image: docker.abrha.net/prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --storage.tsdb.retention.size=5GB
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    mem_limit: 768m
+
+  alertmanager:
+    <<: *defaults
+    image: docker.abrha.net/prom/alertmanager:v0.28.1
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./alertmanager:/etc/alertmanager:ro
+      - alertmanager_data:/alertmanager
+    ports:
+      - "127.0.0.1:9093:9093"
+    mem_limit: 128m
+
+  grafana:
+    <<: *defaults
+    image: docker.abrha.net/grafana/grafana:12.0.2
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      # Only used when Grafana creates its database (first start); change it in the UI after.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Run monitoring/setup.sh first}
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-http://localhost:3000}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_DATE_FORMATS_DEFAULT_TIMEZONE: Asia/Tehran
+      # Read by provisioning/datasources/datasources.yml
+      GRAFANA_MYSQL_PASSWORD: ${GRAFANA_MYSQL_PASSWORD:?Run monitoring/setup.sh first}
+      LARA_DB_NAME: ${LARA_DB_NAME:?Run monitoring/setup.sh first}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    mem_limit: 384m
+
+  # Host CPU, memory, disk. In the bridge network on purpose: host networking would open
+  # :9100 to the internet. Side effect: network graphs show this container, not the host.
+  node_exporter:
+    <<: *defaults
+    image: docker.abrha.net/prom/node-exporter:v1.9.1
+    pid: host
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/rootfs
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/docker/.+)($$|/)
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro,rslave
+    mem_limit: 64m
+
+  # Per-container CPU/memory and "is it running". Built from the official GitHub release:
+  # the Docker Hub mirrors do not carry gcr.io/cadvisor/cadvisor.
+  cadvisor:
+    <<: *defaults
+    build: ./exporters/cadvisor
+    image: lara-cadvisor:v0.52.1
+    privileged: true
+    devices:
+      - /dev/kmsg
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=30s
+      - --store_container_labels=false
+      - --whitelisted_container_labels=com.docker.compose.project,com.docker.compose.service
+      - --disable_metrics=advtcp,cpu_topology,cpuset,disk,diskIO,hugetlb,memory_numa,percpu,process,referenced_memory,resctrl,sched,tcp,udp
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    mem_limit: 256m
+
+  mysqld_exporter:
+    <<: *defaults
+    image: docker.arvancloud.ir/prom/mysqld-exporter:v0.17.2
+    command:
+      - --mysqld.address=mysql:3306
+      - --mysqld.username=mysqld_exporter
+      - --collect.perf_schema.eventsstatements
+      - --collect.info_schema.innodb_metrics
+    environment:
+      MYSQLD_EXPORTER_PASSWORD: ${MYSQLD_EXPORTER_PASSWORD:?Run monitoring/setup.sh first}
+    mem_limit: 64m
+
+  # Built from the official GitHub release: neither mirror serves oliver006/redis_exporter.
+  redis_exporter:
+    <<: *defaults
+    build: ./exporters/redis_exporter
+    image: lara-redis-exporter:v1.74.0
+    environment:
+      REDIS_ADDR: redis://redis:6379
+    mem_limit: 64m
+
+  # Probes the public site and API from the outside, like a visitor would.
+  blackbox_exporter:
+    <<: *defaults
+    image: docker.abrha.net/prom/blackbox-exporter:v0.25.0
+    command:
+      - --config.file=/etc/blackbox_exporter/blackbox.yml
+    volumes:
+      - ./blackbox:/etc/blackbox_exporter:ro
+    mem_limit: 64m
+
+networks:
+  lara:
+    name: lara_default
+    external: true
+
+volumes:
+  prometheus_data:
+  alertmanager_data:
+  grafana_data:

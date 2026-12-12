@@ -11,6 +11,8 @@ x-lara-app: &lara-app
     RABBITMQ_HOST: rabbitmq
     RABBITMQ_PORT: "5672"
     REDIS_URL: redis://redis:6379/0
+    # Prometheus metrics (only the API process serves them); see monitoring/.
+    METRICS_PORT: "9101"
     MYSQL_ROOT_PASSWORD: ""
   depends_on:
     mysql:

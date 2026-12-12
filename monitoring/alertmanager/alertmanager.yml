@@ -1,0 +1,11 @@
+# Where alerts go. For now nowhere ("null"): they are visible in Prometheus and Grafana.
+# To send them to Telegram, see docs/monitoring.md ("هشدار در تلگرام").
+route:
+  receiver: "null"
+  group_by: [alertname, job, name, instance]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  - name: "null"
