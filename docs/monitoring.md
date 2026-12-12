@@ -8,7 +8,8 @@
 | --- | --- |
 | **Prometheus** | هر ۱۵ ثانیه از exporterها عدد جمع می‌کند و ۱۵ روز (حداکثر ۵ گیگ) نگه می‌دارد. قاعده‌های هشدار را هم بررسی می‌کند. |
 | **Grafana** | داشبوردها. از Prometheus (وضعیت سیستم) و MySQL (فروش و محصولات) می‌خواند. |
-| **Alertmanager** | هشدارها را می‌فرستد. فعلاً گیرنده ندارد؛ هشدارها فقط در Prometheus و Grafana دیده می‌شوند. |
+| **Alertmanager** | هشدارها را به گروه فنی در پیام‌رسان **بله** می‌فرستد. تا ربات و گروه ساخته نشده‌اند گیرنده ندارد و هشدارها فقط در Prometheus و Grafana دیده می‌شوند. |
+| **sales_report** | هر روز ساعت ۹ صبح خلاصه‌ی فروش دیروز را به گروه فروش در بله می‌فرستد (تا `BALE_SALES_CHAT_ID` تنظیم نشده، چیزی نمی‌فرستد). |
 | exporterها | node_exporter (سرور)، cAdvisor (کانتینرها)، mysqld_exporter، redis_exporter، blackbox_exporter (سایت و API از بیرون)، پلاگین داخلی RabbitMQ، و `/metrics` خود Lara_webhook. |
 
 همه در پوشه‌ی [`monitoring/`](../monitoring/) هستند و یک پروژه‌ی Compose **جدا** به اسم `lara-monitoring` می‌سازند. یعنی `docker compose up` استک اصلی به آن‌ها دست نمی‌زند و برعکس. به شبکه‌ی `lara_default` وصل‌اند تا `mysql`، `redis`، `rabbitmq` و `lara_webhook` را با اسم پیدا کنند.
@@ -193,7 +194,8 @@ sh monitoring/setup.sh
 # ۲. lara_webhook را دوباره بساز تا /metrics و /health را داشته باشد (فقط بعد از تغییر کد).
 docker compose --env-file Lara_webhook/.env up -d --build --no-deps lara_webhook
 
-# ۳. بالا آوردن مانیتورینگ
+# ۳. بالا آوردن مانیتورینگ. sales_report از image lara-webhook:local استفاده می‌کند،
+#    پس استک اصلی باید یک بار build شده باشد.
 docker compose -f monitoring/docker-compose.yml --env-file monitoring/.env up -d --build
 ```
 
@@ -205,8 +207,11 @@ docker compose -f monitoring/docker-compose.yml --env-file monitoring/.env up -d
 | `GRAFANA_MYSQL_PASSWORD` | کاربر `grafana_reader` در MySQL |
 | `MYSQLD_EXPORTER_PASSWORD` | کاربر `mysqld_exporter` در MySQL |
 | `GRAFANA_ROOT_URL`، `LARA_DB_NAME` | آدرس عمومی Grafana و اسم دیتابیس وردپرس |
+| `BALE_SALES_CHAT_ID`، `REPORT_TIME` | گروه بله‌ی گزارش فروش و ساعت ارسال (اختیاری) |
 
-دیدن رمز اولیه‌ی Grafana:
+توکن ربات بله در فایل جدای `monitoring/bale/token` است (در git نیست).
+
+دیدن رمز اولیه‌ی Grafana (رمز ادمین روی سرور فعلی عوض شده و این مقدار دیگر کار نمی‌کند؛ رمز فعلی فقط دست مدیر است و `grafana-sales-access.sh` آن را می‌پرسد):
 
 ```bash
 ssh lara-vps "grep ^GRAFANA_ADMIN_PASSWORD= /srv/lara/monitoring/.env"
@@ -270,4 +275,5 @@ Docker Hub مستقیم در دسترس نیست. image‌ها از میروره
 - **کانتینر خاموش:** cAdvisor کانتینری که متوقف شده را بعد از چند دقیقه دیگر نشان نمی‌دهد. در «نمای کلی» فقط کانتینرهای در حال اجرا دیده می‌شوند؛ هشدار `ContainerDown` کانتینرهای ضروری را پوشش می‌دهد.
 - **وردپرس و Nginx Proxy Manager** متریک داخلی ندارند؛ فقط از بیرون (blackbox) و از cAdvisor دیده می‌شوند.
 - **Celery:** celery-exporter فعلاً اضافه نشده (`lara_sync` و `lara_worker` خاموش‌اند و متریک سینک از گزارش Redis می‌آید). وقتی `lara_worker` روشن شد، اضافه کردنش (image `docker.abrha.net/danihodovic/celery-exporter` در دسترس است) به همراه `worker_send_task_events` بررسی شود.
+- **تلگرام** از سرور در دسترس نیست؛ برای همین هشدار و گزارش به بله می‌رود.
 - **لاگ‌ها:** هنوز نه. قدم بعد Loki است تا لاگ‌ها هم در Grafana باشند.

@@ -1,11 +1,12 @@
 # Lara
 
-Lara's Docker Compose project combines the WordPress store and webhook service as Git submodules.
+Lara's Docker Compose project combines the WordPress store and the Python service (`Lara_webhook`: API, Rahkaran stock/price sync, order worker) as Git submodules. A separate Compose project in [`monitoring/`](monitoring/) runs Prometheus, Grafana and Alertmanager next to it.
 
 ## Repositories
 
 - `lara_wordpress/` — WordPress site and image source.
-- `Lara_webhook/` — WooCommerce webhook service, worker, and configuration template.
+- `Lara_webhook/` — FastAPI service (health, manual sync trigger, WooCommerce order webhook), the Rahkaran sync worker, the order worker, and the `.env` template.
+- `monitoring/` (in this repository) — monitoring stack, dashboards, alert rules and the daily sales report.
 
 Clone with the submodules initialized:
 
@@ -33,9 +34,9 @@ PHP's memory limit for WordPress defaults to `1024M`; override it with `WORDPRES
 
 Docs are in [`docs/`](docs/) (Persian):
 
-- [VPS setup](docs/vps-setup.md): services and ports, why ufw doesn't cover Docker ports, setup steps, Nginx Proxy Manager and SSL, problems we hit and their fixes, moving to `larastores.ir`, open tasks.
+- [VPS setup](docs/vps-setup.md): every service and its current state, domains and proxy hosts (and fixing SSL errors), ports, why ufw doesn't cover Docker ports, setup steps, problems we hit, the final move from the current host, moving to `larastores.ir`, open tasks.
 - [Blank WordPress page on the VPS](docs/wordpress-blank-page.md): the causes (missing `font_list.php`, PHP memory, the RTL-CareUnit license) and how to diagnose it.
 - [Backdoor report](docs/backdoor-8528-report.md): the webshell found in `wp-admin/network/8528/`, its analysis, exposure and removal.
-- [Rahkaran stock/price sync](docs/rahkaran-sync.md): how the `lara_sync` service works, stock from Doman + Sana, prices from Rahkaran, dry-run results on live data and enabling writes.
+- [Rahkaran stock/price sync](docs/rahkaran-sync.md): how the `lara_sync` service works (currently switched off), stock from Doman + Sana, prices from Rahkaran, open-order reservation, manual runs through `api.new.larastores.ir`, dry-run results and enabling writes.
 - [Rahkaran change-feed request](docs/rahkaran-change-feed-request.md): the fields we read from Rahkaran today and the "changed since" service we asked the Rahkaran team for.
-- [Monitoring](docs/monitoring.md): Prometheus + Grafana + Alertmanager in `monitoring/`, what each exporter measures, the Lara overview and sales dashboards, alert rules, setup and Telegram alerts.
+- [Monitoring](docs/monitoring.md): Prometheus + Grafana + Alertmanager in `monitoring/`, what each exporter measures, the Lara overview and sales dashboards, alert rules, sales-only Grafana users, setup, and alerts plus the daily sales report in Bale.

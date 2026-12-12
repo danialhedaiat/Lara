@@ -1,8 +1,10 @@
 # همگام‌سازی موجودی و قیمت از راهکاران
 
-آخرین به‌روزرسانی: 2026-12-07
+آخرین به‌روزرسانی: 2026-12-12
 
 سرویس `lara_sync` موجودی و قیمت محصولات سایت را از راهکاران می‌خواند و فقط محصول‌هایی را که اختلاف دارند به‌روز می‌کند. کد در `Lara_webhook/app/services/stock_sync.py` است. این سرویس با سفارش‌ها و فاکتورها هیچ کاری ندارد.
+
+> **وضعیت فعلی (2026-12-12): خاموش.** به درخواست کاربر کانتینر `lara_sync` متوقف است و در `.env` سرور `SYNC_ENABLED=false` است. با این مقدار، حتی اگر کاری در صف بماند یا دستی اجرا شود، بدون انجام کاری رد می‌شود (`skipped`). یک کار stock نیمه‌کاره هنوز در صف `rahkaran_sync` (vhost `lara`) هست که به همین دلیل رد خواهد شد. برای روشن کردن دوباره: `SYNC_ENABLED=true` و `docker compose --env-file Lara_webhook/.env up -d lara_sync`. تا کاربر نگفته روشن نشود.
 
 ## قاعده
 
@@ -38,7 +40,8 @@
   - اگر محصول «پیش‌خرید» (backorder) را مجاز کرده باشد، با موجودی صفر «onbackorder» می‌شود نه «ناموجود».
 - **یکی‌یکی:** worker سرویس `lara_sync` با concurrency 1 کار می‌کند تا stock و catalog هم‌زمان به راهکاران فشار نیاورند (در ساعت کاری هم‌زمانی باعث timeout و صدها جست‌وجوی ناموفق می‌شد). نوبت‌های زمان‌بندی‌شده‌ای که در صف مانده‌اند منقضی می‌شوند؛ دور دستی در صف می‌ماند تا نوبتش برسد.
 - **جدا از سفارش‌ها:** صف `rahkaran_sync` و worker جدا؛ قفل جلوی هم‌پوشانی دو دور را می‌گیرد.
-- **گزارش:** هر دور در لاگ `lara_sync` و در `last_stock.json` / `last_catalog.json` (پوشه‌ی `SYNC_STATE_DIR`).
+- **گزارش:** هر دور در لاگ `lara_sync`، و گزارش آخرین دور هر کار در **Redis** (همان که `GET /sync/rahkaran/status` و داشبورد Grafana می‌خوانند). یک کپی هم در `last_stock.json` / `last_catalog.json` داخل کانتینر (`SYNC_STATE_DIR`) نوشته می‌شود که با recreate از بین می‌رود. زمان‌ها (`started_at`، `finished_at`) به وقت تهران‌اند.
+- **پایش:** وضعیت و عددهای آخرین دور به‌صورت متریک Prometheus منتشر می‌شوند (`lara_sync_*`) و در داشبورد «Lara – نمای کلی» دیده می‌شوند؛ هشدارهای `StockSyncStale`، `CatalogSyncStale` و `SyncWriteErrors` ([monitoring.md](monitoring.md)).
 
 ## اجرای دستی (endpoint)
 
@@ -54,14 +57,12 @@
 - هدر `X-Sync-Token` باید با `SYNC_TRIGGER_TOKEN` در `.env` سرور یکی باشد؛ اگر خالی باشد endpoint کار نمی‌کند (503).
 - اگر همان لحظه یک دور زمان‌بندی‌شده در حال اجرا باشد، دور دستی تا `SYNC_MANUAL_WAIT_SECONDS` (پیش‌فرض ۶۰۰ ثانیه) صبر می‌کند و بعد اجرا می‌شود تا حتماً داده‌ی تازه بخواند.
 - جواب فوری است (`202`) و فقط می‌گوید کار در صف رفت؛ نتیجه را با `status` ببین. در گزارش، `trigger` نشان می‌دهد دور `manual` بوده یا `schedule`.
-- API فقط روی `127.0.0.1:8001` سرور باز است. از کامپیوتر خودت با تونل SSH:
-  ```
-  ssh -L 8001:127.0.0.1:8001 lara-vps
-  ```
-  بعد `http://localhost:8001/docs` (صفحه‌ی Swagger) یا:
+- API از طریق Nginx Proxy Manager روی **`https://api.new.larastores.ir`** در دسترس است (مثلاً از Postman). روش درخواست مهم است: `stock`/`catalog`/`all` با **POST** (با GET جواب `405 Method Not Allowed` می‌گیری) و `status` با GET:
   ```powershell
-  Invoke-RestMethod -Method Post http://localhost:8001/sync/rahkaran/stock -Headers @{"X-Sync-Token"="<token>"}
+  Invoke-RestMethod -Method Post https://api.new.larastores.ir/sync/rahkaran/stock -Headers @{"X-Sync-Token"="<token>"}
   ```
+- راه دیگر، تونل SSH به پورت داخلی: `ssh -L 8001:127.0.0.1:8001 lara-vps` و بعد `http://localhost:8001/docs`.
+- وقتی sync خاموش است (`SYNC_ENABLED=false`)، درخواست دستی در صف می‌رود ولی کاری انجام نمی‌دهد.
 
 ## کم کردن سفارش‌های باز (`SYNC_RESERVE_OPEN_ORDERS`)
 

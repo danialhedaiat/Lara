@@ -1,20 +1,43 @@
 # راه‌اندازی Lara روی VPS
 
-آخرین به‌روزرسانی: 2026-12-07
+آخرین به‌روزرسانی: 2026-12-12
 
-وردپرس فروشگاه لارا روی VPS با Docker Compose اجرا می‌شود و از طریق Nginx Proxy Manager روی `https://new.larastores.ir` در دسترس است. این سند مراحل راه‌اندازی، تنظیمات لازم و مشکلاتی را که در مسیر پیش آمد ثبت می‌کند.
+وردپرس فروشگاه لارا، سرویس پایتونی `Lara_webhook` (API و همگام‌سازی راهکاران) و سامانه‌ی پایش روی یک VPS با Docker Compose اجرا می‌شوند و از طریق Nginx Proxy Manager در دسترس‌اند. این سند سرویس‌ها، پورت‌ها، مراحل راه‌اندازی و مشکلاتی را که در مسیر پیش آمد ثبت می‌کند.
+
+دیتابیس این سرور **کپی سایت اصلی تا حدود ۳ دسامبر (۱۲ آذر)** است و سفارش تازه نمی‌گیرد. برنامه: محیط آزمایشی با همین داده جلو می‌رود و در پایان یک بار انتقال نهایی انجام می‌شود (بخش «انتقال نهایی از هاست فعلی»).
 
 ## ساختار کلی
 
 ```
 اینترنت ──► Nginx Proxy Manager (80 / 443، SSL)
-                 │  شبکه‌ی داخلی Compose
-                 ├──► wordpress:80      (Apache + PHP 8.3 + ionCube)
-                 │        └──► mysql:3306
-                 └──► lara_webhook:8001 (در صورت نیاز)
-                          ├──► mysql:3306
-                          └──► rabbitmq:5672 ◄── lara_worker
+                 │  شبکه‌ی lara_default
+                 ├── new.larastores.ir      ──► wordpress:80      (Apache + PHP 8.3 + ionCube) ──► mysql
+                 ├── api.new.larastores.ir  ──► lara_webhook:8001 (FastAPI) ──► mysql، redis، rabbitmq
+                 └── grafana.new.larastores.ir ──► grafana:3000   (پروژه‌ی جدای lara-monitoring)
+
+rabbitmq ◄── lara_sync   (همگام‌سازی راهکاران، صف rahkaran_sync)  ──► mysql، redis، راهکاران
+rabbitmq ◄── lara_worker (فاکتور سفارش‌ها، صف woocommerce_orders) — فعلاً اجرا نمی‌شود
 ```
+
+دو پروژه‌ی Compose روی سرور هست:
+
+| پروژه | فایل | سرویس‌ها |
+| --- | --- | --- |
+| `lara` | `/srv/lara/docker-compose.yml` | `mysql`، `wordpress`، `nginx_proxy_manager`، `redis`، `rabbitmq`، `lara_webhook`، `lara_sync`، `lara_worker` |
+| `lara-monitoring` | `/srv/lara/monitoring/docker-compose.yml` | Prometheus، Grafana، Alertmanager، exporterها، `sales_report` ([monitoring.md](monitoring.md)) |
+
+| سرویس | کار | وضعیت (2026-12-12) |
+| --- | --- | --- |
+| `wordpress` | سایت فروشگاه | روشن |
+| `mysql` | دیتابیس وردپرس (MySQL 8.0، ساعت UTC؛ `post_date` به وقت تهران) | روشن |
+| `nginx_proxy_manager` | پروکسی و گواهی SSL | روشن |
+| `lara_webhook` | API: `/health`، `/sync/rahkaran/*`، وب‌هوک سفارش ووکامرس؛ متریک Prometheus روی پورت داخلی 9101 | روشن |
+| `lara_sync` | همگام‌سازی موجودی و قیمت از راهکاران ([rahkaran-sync.md](rahkaran-sync.md)) | **خاموش** به درخواست کاربر؛ `SYNC_ENABLED=false` |
+| `lara_worker` | ساختن فاکتور راهکاران از سفارش سایت | **اجرا نمی‌شود**؛ هنوز idempotency ندارد و نباید روی سفارش واقعی روشن شود |
+| `redis` | کش همگام‌سازی و گزارش آخرین دور | روشن |
+| `rabbitmq` | صف Celery (vhost `lara`) | روشن |
+
+پروژه‌ی دیگری به اسم **happic** هم روی همین سرور است (کانتینرهای `happic-*`، مثلاً `127.0.0.1:8003`). مال لارا نیست؛ به آن دست نزن. مانیتورینگ هم آن را نادیده می‌گیرد.
 
 | مورد | مقدار |
 | --- | --- |
@@ -22,7 +45,29 @@
 | مسیر پروژه | `/srv/lara` (ریپوی `danialhedaiat/Lara` با submoduleهای `lara_wordpress` و `Lara_webhook`) |
 | فایل تنظیمات | `/srv/lara/Lara_webhook/.env` (در git نیست؛ مخصوص همین سرور) |
 | اجرای Compose | `docker compose --env-file Lara_webhook/.env ...` از داخل `/srv/lara` |
-| Image‌ها | از mirror `docker.abrha.net` (Docker Hub از ایران 403 می‌دهد) |
+| Image‌ها | از mirror `docker.abrha.net` (Docker Hub از ایران 403 می‌دهد)؛ اگر نداشت `docker.arvancloud.ir` |
+| Docker | نسخه‌ی 29 (containerd image store) |
+| ساعت | گزارش‌ها و زمان‌های برنامه به وقت تهران (`APP_TIMEZONE=Asia/Tehran`) |
+| اینترنت از سرور | GitHub و grafana.com باز است؛ **تلگرام بسته است** (پیام‌رسان ما بله است) |
+
+## دامنه‌ها و Proxy Hostها
+
+DNS دامنه‌ی `larastores.ir` در **پارس‌پک** است.
+
+| دامنه | رکورد | Proxy Host | توضیح |
+| --- | --- | --- | --- |
+| `new.larastores.ir` | A ← `94.184.20.235` | `wordpress:80` | سایت |
+| `api.new.larastores.ir` | A ← `94.184.20.235` | `lara_webhook:8001` | API؛ مثلاً `POST /sync/rahkaran/stock` با هدر `X-Sync-Token` |
+| `grafana.new.larastores.ir` | A ← `94.184.20.235` | `grafana:3000`، Websockets روشن | داشبوردها |
+
+برای هر Proxy Host: Scheme `http`، تب SSL ← گواهی Let's Encrypt جدید، Force SSL و HTTP/2 روشن.
+
+**اگر گرفتن گواهی «Internal Error» داد:** تقریباً همیشه DNS است. لاگ واقعی:
+```
+docker compose --env-file Lara_webhook/.env exec nginx_proxy_manager tail -50 /data/logs/letsencrypt.log
+```
+- `NXDOMAIN` / `no valid A records`: رکورد هنوز پخش نشده، یا نوعش A نیست (یک بار برای `grafana.new` به‌اشتباه TXT ساخته شده بود). با `nslookup <دامنه> 1.1.1.1` چک کن؛ برای دیدن جواب خود پارس‌پک: `dig +norecurse @ns1.parspack.co <دامنه> A`.
+- جواب «پیدا نشد» در کش Let's Encrypt تا حدود ۳ ساعت می‌ماند؛ بعد از درست کردن رکورد اگر باز خطا داد کمی صبر کن.
 
 ## پورت‌ها
 
@@ -32,7 +77,9 @@
 | پنل Nginx Proxy Manager | `81` | بله (موقت؛ باید محدود شود) |
 | WordPress | `127.0.0.1:8080` | نه |
 | MySQL | `3307` | بله (باید بسته شود) |
-| RabbitMQ / API | `127.0.0.1:5673`، `127.0.0.1:15673`، `127.0.0.1:8001` | نه |
+| RabbitMQ / API | `127.0.0.1:5673`، `127.0.0.1:15673`، `127.0.0.1:8001` | نه (API از طریق `api.new.larastores.ir`) |
+| Grafana / Prometheus / Alertmanager | `127.0.0.1:3000`، `127.0.0.1:9090`، `127.0.0.1:9093` | نه (Grafana از طریق `grafana.new.larastores.ir`) |
+| SSH | `22`، `2222` | بله |
 
 ### چرا ufw برای پورت‌های Docker کافی نیست
 
@@ -100,6 +147,16 @@ SQL
 docker exec -w /var/www/html lara-wordpress-1 php -d display_errors=1 -r '$_SERVER["HTTP_HOST"]="x";$_SERVER["REQUEST_URI"]="/";$_SERVER["REQUEST_METHOD"]="GET"; include "index.php";' 2>&1 | grep -iE "fatal|warning"
 ```
 
+## انتقال نهایی از هاست فعلی
+
+سایت اصلی الان روی یک هاست ابری است که SSH ندارد؛ فقط بکاپ شبانه‌اش را می‌شود دانلود کرد. پس دیتابیس این سرور را مدام تازه نمی‌کنیم و انتقال یک بار در آخر انجام می‌شود:
+
+1. یکی دو روز قبل: TTL رکوردهای `larastores.ir` را در پارس‌پک کم کن (مثلاً ۵ دقیقه).
+2. یک بار **تمرین** با یک بکاپ واقعی روی همین سرور، و زمان‌گرفتن هر مرحله.
+3. شب انتقال: سایت قدیمی را در حالت تعمیر (maintenance) بگذار، **بعد** بکاپ بگیر. سفارش‌هایی که بین بکاپ و خاموش کردن ثبت شوند در بکاپ نیستند.
+4. بکاپ را در `mysql` این سرور import کن، کش بوم را پاک کن، و مراحل «انتقال به دامنه‌ی اصلی» پایین را انجام بده.
+5. بعد از تازه شدن دیتابیس: `reserved_units` همگام‌سازی را دوباره نگاه کن ([rahkaran-sync.md](rahkaran-sync.md)) و تصمیم روشن کردن `lara_sync` را بگیر.
+
 ## انتقال به دامنه‌ی اصلی larastores.ir
 
 وقتی سرور قدیمی خاموش شد:
@@ -126,3 +183,7 @@ docker exec -w /var/www/html lara-wordpress-1 php -d display_errors=1 -r '$_SERV
 - [ ] شناسایی خط ۲ `authorized_keys` کاربر `deploy` و برداشتنش بعد از انتقال بکاپ
 - [x] `SYNC_RESERVE_OPEN_ORDERS` روشن شد (2026-12-08). سفارش‌های کهنه‌ی دیتابیس کپی‌شده هنوز شمرده می‌شوند؛ `docs/rahkaran-sync.md`، بخش «کارهای باز».
 - [ ] بررسی دو ردیف باقی‌مانده در `wp_options` که هنوز IP قدیمی را دارند
+- [ ] صفحه‌ی Swagger API (`https://api.new.larastores.ir/docs`) عمومی است؛ endpointها توکن می‌خواهند ولی بهتر است `/docs` بسته شود
+- [ ] `lara_sync` خاموش است تا کاربر اعلام کند
+- [ ] `lara_worker`: قبل از روشن کردن روی سفارش واقعی، idempotency اضافه شود (`Lara_webhook/README.md`)
+- [ ] پیام‌رسان بله برای هشدار و گزارش فروش: ساخت ربات و گروه‌ها ([monitoring.md](monitoring.md))
