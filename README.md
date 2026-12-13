@@ -41,3 +41,4 @@ Docs are in [`docs/`](docs/) (Persian):
 - [Rahkaran change-feed request](docs/rahkaran-change-feed-request.md): the fields we read from Rahkaran today and the "changed since" service we asked the Rahkaran team for.
 - [Monitoring](docs/monitoring.md): Prometheus + Grafana + Alertmanager in `monitoring/`, what each exporter measures, the Lara overview and sales dashboards, alert rules, sales-only Grafana users, setup, and alerts plus the daily sales report in Bale.
 - [Guest page cache](docs/page-cache.md): the Nginx Proxy Manager cache for public pages and APIs, what is never cached, how fast changes show up, purging and turning it off.
+- [WordPress speed](docs/wordpress-optimization.md): why the homepage took 25 s, every speed change (cache, image URLs, BBR, lighter images, font gzip, Brotli) with where it lives and how to undo it, results, what was left out, rules to keep the site fast, and the theme license status.

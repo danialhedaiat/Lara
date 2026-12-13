@@ -113,7 +113,7 @@ ssh -L 8080:127.0.0.1:8080 lara-vps
     - تب SSL: گواهی Let's Encrypt جدید، Force SSL و HTTP/2 روشن
 8. **آدرس سایت:** در `.env` بگذار `WP_HOME=https://new.larastores.ir` و `WP_SITEURL=https://new.larastores.ir`، بعد `docker compose --env-file Lara_webhook/.env up -d --no-deps --force-recreate wordpress`.
 9. **کش قالب بوم:** transientهای `boom_*` را از `wp_options` پاک کن تا با آدرس جدید دوباره ساخته شوند (پایین‌تر توضیح داده شده).
-10. **لایسنس RTL:** در پیشخوان، `مدیریت هوشمند راست چین` ← `لایسنس` ← دکمه‌ی «اشکال زدایی». هر سه تست (Connection، Handshake، همگام‌سازی) باید موفق باشند.
+10. **لایسنس RTL:** در پیشخوان، `مدیریت هوشمند راست چین` ← `لایسنس` ← دکمه‌ی «اشکال زدایی». هر سه تست (Connection، Handshake، همگام‌سازی) باید موفق باشند. لایسنس فعلی به دامنه‌ی `larastores.ir` بسته است و روی `new.larastores.ir` فعال نمی‌شود؛ وضعیت و راه‌ها در [wordpress-optimization.md](wordpress-optimization.md).
 
 ## مشکلاتی که پیش آمد و راه‌حل هرکدام
 
