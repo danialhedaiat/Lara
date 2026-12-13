@@ -119,10 +119,18 @@ services:
     # the Persian translation files peak at ~136MB on the homepage, PHP dies with
     # "Allowed memory size exhausted" and Apache returns an empty 200 page.
     # Raise it to WORDPRESS_MEMORY_LIMIT (default 1024M) before Apache starts.
+    # Compression (docs/page-cache.md): Brotli for browsers that accept it, gzip for the
+    # rest, in one rule. The image's own deflate.conf is replaced by an empty file at
+    # start, because with its separate DEFLATE rule gzip always won.
     entrypoint:
       - sh
       - -c
-      - printf 'memory_limit=%s\n' "$${WORDPRESS_MEMORY_LIMIT:-1024M}" > /usr/local/etc/php/conf.d/zz-memory-limit.ini && exec docker-entrypoint.sh "$$@"
+      - |
+        printf 'memory_limit=%s\n' "$${WORDPRESS_MEMORY_LIMIT:-1024M}" > /usr/local/etc/php/conf.d/zz-memory-limit.ini &&
+        a2enmod -q brotli > /dev/null &&
+        printf '' > /etc/apache2/mods-available/deflate.conf &&
+        printf '%s\n' '<IfModule mod_filter.c>' 'AddOutputFilterByType BROTLI_COMPRESS;DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/x-javascript application/json application/rss+xml application/xml image/svg+xml font/ttf' '</IfModule>' '<IfModule mod_brotli.c>' 'BrotliCompressionQuality 9' 'BrotliCompressionWindow 22' '</IfModule>' > /etc/apache2/conf-enabled/zz-compress.conf &&
+        exec docker-entrypoint.sh "$$@"
       - docker-entrypoint.sh
     command: ["apache2-foreground"]
     # Published on 127.0.0.1 only: the public entry point is Nginx Proxy Manager,
