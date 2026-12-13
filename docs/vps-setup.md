@@ -189,6 +189,26 @@ docker exec -i lara-wordpress-1 tar -C /var/www/html/wp-content/uploads -xf - < 
 4. بکاپ را در `mysql` این سرور import کن، کش بوم را پاک کن، و مراحل «انتقال به دامنه‌ی اصلی» پایین را انجام بده.
 5. بعد از تازه شدن دیتابیس: `reserved_units` همگام‌سازی را دوباره نگاه کن ([rahkaran-sync.md](rahkaran-sync.md)) و تصمیم روشن کردن `lara_sync` را بگیر.
 
+### تمرین گرفتن و import دیتابیس (2026-12-13)
+
+هاست فعلی cPanel دارد ولی بخش «Download a MySQL Database Backup» ندارد. خروجی phpMyAdmin در لحظه ساخته و فرستاده می‌شود، پس با قطع شدن دانلود باید از اول گرفته شود و Internet Download Manager هم نمی‌تواند ادامه‌اش بدهد. برای کم کردن این خطر در Export: `Custom`، فرمت `SQL`، و در `Output` گزینه‌ی `Compression: gzipped` (حجم حدود یک‌دهم).
+
+| مرحله | حجم / زمان |
+| --- | --- |
+| Export در phpMyAdmin (بدون فشرده‌سازی) | ۵۸۶ مگابایت، ۱۰۳ جدول |
+| فشرده کردن روی کامپیوتر (`gzip -6`) | ۶۳ مگابایت، ۸ ثانیه |
+| آپلود به سرور (`scp`) | حدود ۱۱ دقیقه |
+| import در دیتابیس جدا | ۳ دقیقه و ۴۷ ثانیه |
+
+فایل: `/srv/lara/backups/larastores-2026-12-13.sql.gz`. در دیتابیس آزمایشی `lara_import_test` import شد و `wordpress_db` دست نخورد. import این‌طوری:
+
+```
+docker exec lara-mysql-1 sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysql -uroot -e "CREATE DATABASE lara_import_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"'
+zcat larastores-2026-12-13.sql.gz | docker exec -i lara-mysql-1 sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysql -uroot --default-character-set=utf8mb4 lara_import_test'
+```
+
+در مقایسه با `wordpress_db`: ۲۱۹ سفارش، ۱۵۷ کاربر و حدود ۱۶۰۰ دیدگاه بیشتر. ۱۱ عکس بعد از ۳ دسامبر آپلود شده که فایلشان روی این سرور نیست (`uploads/2026/12`، از جمله آیکون‌های تازه‌ی Dusty-Rose). ۱۰ جدول فقط روی این سرور است: `lara_grafana_*` (پایش؛ از `monitoring/mysql/grafana-views.sql` دوباره ساخته می‌شود)، `wp_e_submissions*` و `wp_redirection_*` (خالی؛ افزونه‌ها موقع فعال شدن می‌سازند). در دیتابیس سایت اصلی `home` برابر `https://www.larastores.ir` و `siteurl` برابر `https://larastores.ir` است.
+
 ## انتقال به دامنه‌ی اصلی larastores.ir
 
 وقتی سرور قدیمی خاموش شد:
