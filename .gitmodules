@@ -4,3 +4,6 @@
 [submodule "Lara_fastapi"]
 	path = Lara_fastapi
 	url = https://github.com/danialhedaiat/Lara_fastapi.git
+[submodule "lara_rahkaran_sync"]
+	path = lara_rahkaran_sync
+	url = https://github.com/danialhedaiat/lara_rahkaran_sync.git
