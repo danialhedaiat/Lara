@@ -38,6 +38,7 @@ Docs are in [`docs/`](docs/) (Persian):
 - [Blank WordPress page on the VPS](docs/wordpress-blank-page.md): the causes (missing `font_list.php`, PHP memory, the RTL-CareUnit license) and how to diagnose it.
 - [Backdoor report](docs/backdoor-8528-report.md): the webshell found in `wp-admin/network/8528/`, its analysis, exposure and removal.
 - [Rahkaran stock/price sync](docs/rahkaran-sync.md): how the `lara_sync` service works (currently switched off), stock from Doman + Sana, prices from Rahkaran, open-order reservation, manual runs through `api.new.larastores.ir`, dry-run results and enabling writes.
+- [Rahkaran endpoints in Lara FastAPI](docs/lara-fastapi-rahkaran-endpoints.md): `POST /rahkaran/prices`, `POST /rahkaran/stock` and `GET /rahkaran/products/skus`, which the `lara_rahkaran_sync` worker calls instead of `lara_sync` polling Rahkaran.
 - [Rahkaran change-feed request](docs/rahkaran-change-feed-request.md): the fields we read from Rahkaran today and the "changed since" service we asked the Rahkaran team for.
 - [Monitoring](docs/monitoring.md): Prometheus + Grafana + Alertmanager in `monitoring/`, what each exporter measures, the Lara overview and sales dashboards, alert rules, sales-only Grafana users, setup, and alerts plus the daily sales report in Bale.
 - [Guest page cache](docs/page-cache.md): the Nginx Proxy Manager cache for public pages and APIs, what is never cached, how fast changes show up, purging and turning it off.

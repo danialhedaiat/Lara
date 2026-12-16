@@ -6,6 +6,8 @@
 
 > **وضعیت فعلی (2026-12-12): خاموش.** به درخواست کاربر کانتینر `lara_sync` متوقف است و در `.env` سرور `SYNC_ENABLED=false` است. با این مقدار، حتی اگر کاری در صف بماند یا دستی اجرا شود، بدون انجام کاری رد می‌شود (`skipped`). یک کار stock نیمه‌کاره هنوز در صف `rahkaran_sync` (vhost `lara`) هست که به همین دلیل رد خواهد شد. برای روشن کردن دوباره: `SYNC_ENABLED=true` و `docker compose --env-file Lara_fastapi/.env up -d lara_sync`. تا کاربر نگفته روشن نشود.
 
+> **جایگزین:** ورکر `lara_rahkaran_sync` تغییرها را خودش به FastAPI لارا می‌فرستد؛ endpointها در [lara-fastapi-rahkaran-endpoints.md](lara-fastapi-rahkaran-endpoints.md). این دو هم‌زمان روشن نشوند.
+
 ## قاعده
 
 | چه چیزی | از کجا |
