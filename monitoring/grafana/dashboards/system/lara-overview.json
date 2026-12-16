@@ -776,7 +776,7 @@
   },
   {
    "type": "row",
-   "title": "API (lara_webhook)",
+   "title": "API (lara_fastapi)",
    "id": 14,
    "collapsed": false,
    "gridPos": {

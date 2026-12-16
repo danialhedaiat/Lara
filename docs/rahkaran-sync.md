@@ -2,9 +2,9 @@
 
 آخرین به‌روزرسانی: 2026-12-12
 
-سرویس `lara_sync` موجودی و قیمت محصولات سایت را از راهکاران می‌خواند و فقط محصول‌هایی را که اختلاف دارند به‌روز می‌کند. کد در `Lara_webhook/app/services/stock_sync.py` است. این سرویس با سفارش‌ها و فاکتورها هیچ کاری ندارد.
+سرویس `lara_sync` موجودی و قیمت محصولات سایت را از راهکاران می‌خواند و فقط محصول‌هایی را که اختلاف دارند به‌روز می‌کند. کد در `Lara_fastapi/app/services/stock_sync.py` است. این سرویس با سفارش‌ها و فاکتورها هیچ کاری ندارد.
 
-> **وضعیت فعلی (2026-12-12): خاموش.** به درخواست کاربر کانتینر `lara_sync` متوقف است و در `.env` سرور `SYNC_ENABLED=false` است. با این مقدار، حتی اگر کاری در صف بماند یا دستی اجرا شود، بدون انجام کاری رد می‌شود (`skipped`). یک کار stock نیمه‌کاره هنوز در صف `rahkaran_sync` (vhost `lara`) هست که به همین دلیل رد خواهد شد. برای روشن کردن دوباره: `SYNC_ENABLED=true` و `docker compose --env-file Lara_webhook/.env up -d lara_sync`. تا کاربر نگفته روشن نشود.
+> **وضعیت فعلی (2026-12-12): خاموش.** به درخواست کاربر کانتینر `lara_sync` متوقف است و در `.env` سرور `SYNC_ENABLED=false` است. با این مقدار، حتی اگر کاری در صف بماند یا دستی اجرا شود، بدون انجام کاری رد می‌شود (`skipped`). یک کار stock نیمه‌کاره هنوز در صف `rahkaran_sync` (vhost `lara`) هست که به همین دلیل رد خواهد شد. برای روشن کردن دوباره: `SYNC_ENABLED=true` و `docker compose --env-file Lara_fastapi/.env up -d lara_sync`. تا کاربر نگفته روشن نشود.
 
 ## قاعده
 
@@ -45,7 +45,7 @@
 
 ## اجرای دستی (endpoint)
 
-جدا از زمان‌بندی، با API سرویس `lara_webhook` می‌شود یک دور را همین الان اجرا کرد:
+جدا از زمان‌بندی، با API سرویس `lara_fastapi` می‌شود یک دور را همین الان اجرا کرد:
 
 | درخواست | کار |
 | --- | --- |
@@ -82,8 +82,8 @@
 
 ```
 cd /srv/lara
-docker compose --env-file Lara_webhook/.env run --rm lara_sync python -m app.services.stock_sync stock
-docker compose --env-file Lara_webhook/.env run --rm -e SYNC_PRICES=true lara_sync python -m app.services.stock_sync catalog
+docker compose --env-file Lara_fastapi/.env run --rm lara_sync python -m app.services.stock_sync stock
+docker compose --env-file Lara_fastapi/.env run --rm -e SYNC_PRICES=true lara_sync python -m app.services.stock_sync catalog
 ```
 
 با `--apply` در آخر دستور، تغییرها واقعاً نوشته می‌شوند.
@@ -92,12 +92,12 @@ docker compose --env-file Lara_webhook/.env run --rm -e SYNC_PRICES=true lara_sy
 
 کلید API لازم نیست؛ سرویس با همان کاربر دیتابیس `.env` می‌نویسد.
 
-1. در `Lara_webhook/.env` روی سرور:
+1. در `Lara_fastapi/.env` روی سرور:
    ```
    SYNC_PRICES=true
    SYNC_APPLY=true
    ```
-2. `docker compose --env-file Lara_webhook/.env up -d --build lara_sync`
+2. `docker compose --env-file Lara_fastapi/.env up -d --build lara_sync`
 
 ## نتیجه‌ی dry-run روی داده‌ی واقعی (2026-12-07)
 

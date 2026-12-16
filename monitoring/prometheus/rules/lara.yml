@@ -18,7 +18,7 @@ groups:
           or absent_over_time(container_last_seen{name="lara-redis-1"}[2m])
           or absent_over_time(container_last_seen{name="lara-rabbitmq-1"}[2m])
           or absent_over_time(container_last_seen{name="lara-wordpress-1"}[2m])
-          or absent_over_time(container_last_seen{name="lara-lara_webhook-1"}[2m])
+          or absent_over_time(container_last_seen{name="lara-lara_fastapi-1"}[2m])
           or absent_over_time(container_last_seen{name="lara-nginx_proxy_manager-1"}[2m])
         labels: {severity: critical}
         annotations:

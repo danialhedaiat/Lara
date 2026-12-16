@@ -1,10 +1,10 @@
 x-lara-app: &lara-app
-  image: lara-webhook:local
+  image: lara-fastapi:local
   build:
-    context: ./Lara_webhook
+    context: ./Lara_fastapi
     dockerfile: Dockerfile
   env_file:
-    - ./Lara_webhook/.env
+    - ./Lara_fastapi/.env
   environment:
     DB_HOST: mysql
     DB_PORT: "3306"
@@ -27,10 +27,10 @@ services:
   mysql:
     image: docker.abrha.net/library/mysql:8.0
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in Lara_webhook/.env}
-      MYSQL_DATABASE: ${DB_NAME:?Set DB_NAME in Lara_webhook/.env}
-      MYSQL_USER: ${DB_USER:?Set DB_USER in Lara_webhook/.env}
-      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in Lara_webhook/.env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in Lara_fastapi/.env}
+      MYSQL_DATABASE: ${DB_NAME:?Set DB_NAME in Lara_fastapi/.env}
+      MYSQL_USER: ${DB_USER:?Set DB_USER in Lara_fastapi/.env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in Lara_fastapi/.env}
       DB_PORT: "3306"
     # Default the mysql CLI/mysqldump (docker exec ... mysql) to utf8mb4; without this the
     # client falls back to latin1 and Persian text comes back as "????". The file is written
@@ -59,8 +59,8 @@ services:
   rabbitmq:
     image: docker.abrha.net/library/rabbitmq:4.4-management
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:?Set RABBITMQ_USERNAME in Lara_webhook/.env}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in Lara_webhook/.env}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:?Set RABBITMQ_USERNAME in Lara_fastapi/.env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in Lara_fastapi/.env}
       RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-lara}
     ports:
       - "127.0.0.1:${RABBITMQ_PUBLISHED_PORT:-5673}:5672"
@@ -88,11 +88,16 @@ services:
       retries: 6
     restart: unless-stopped
 
-  lara_webhook:
+  lara_fastapi:
     <<: *lara-app
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"]
     ports:
       - "127.0.0.1:${API_PUBLISHED_PORT:-8001}:8001"
+    networks:
+      default:
+        # Old name, kept until the Nginx Proxy Manager proxy host for the API forwards to
+        # lara_fastapi:8001 instead of lara_webhook:8001.
+        aliases: [lara_webhook]
 
   lara_worker:
     <<: *lara-app
@@ -142,15 +147,15 @@ services:
     environment:
       DB_HOST: mysql
       DB_PORT: "3306"
-      DB_NAME: ${DB_NAME:?Set DB_NAME in Lara_webhook/.env}
-      DB_USER: ${DB_USER:?Set DB_USER in Lara_webhook/.env}
-      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in Lara_webhook/.env}
+      DB_NAME: ${DB_NAME:?Set DB_NAME in Lara_fastapi/.env}
+      DB_USER: ${DB_USER:?Set DB_USER in Lara_fastapi/.env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in Lara_fastapi/.env}
       # wp-config.php is excluded by .dockerignore, so the official image generates
       # one that reads only the WORDPRESS_DB_* variables.
       WORDPRESS_DB_HOST: mysql:3306
-      WORDPRESS_DB_NAME: ${DB_NAME:?Set DB_NAME in Lara_webhook/.env}
-      WORDPRESS_DB_USER: ${DB_USER:?Set DB_USER in Lara_webhook/.env}
-      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in Lara_webhook/.env}
+      WORDPRESS_DB_NAME: ${DB_NAME:?Set DB_NAME in Lara_fastapi/.env}
+      WORDPRESS_DB_USER: ${DB_USER:?Set DB_USER in Lara_fastapi/.env}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in Lara_fastapi/.env}
       WORDPRESS_TABLE_PREFIX: ${WORDPRESS_TABLE_PREFIX:-wp_}
       WORDPRESS_HOME: ${WP_HOME:-}
       WORDPRESS_SITEURL: ${WP_SITEURL:-}
@@ -167,7 +172,7 @@ services:
       - wordpress_uploads:/var/www/html/wp-content/uploads
 
   # Reverse proxy + Let's Encrypt in front of the stack. Proxy hosts point at the
-  # service names on the Compose network, e.g. wordpress:80 or lara_webhook:8001.
+  # service names on the Compose network, e.g. wordpress:80 or lara_fastapi:8001.
   # The admin UI (port 81) is published on all interfaces. Note: ports published by
   # Docker bypass ufw's INPUT rules, so restricting it needs DOCKER-USER rules (or
   # ufw-docker), or set NGINX_ADMIN_BIND=127.0.0.1 and use an SSH tunnel.

@@ -1,6 +1,6 @@
 [submodule "lara_wordpress"]
 	path = lara_wordpress
 	url = https://github.com/danialhedaiat/Lara_wordpress.git
-[submodule "Lara_webhook"]
-	path = Lara_webhook
-	url = https://github.com/danialhedaiat/Lara_webhook.git
+[submodule "Lara_fastapi"]
+	path = Lara_fastapi
+	url = https://github.com/danialhedaiat/Lara_fastapi.git

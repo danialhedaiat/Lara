@@ -10,9 +10,9 @@
 | **Grafana** | داشبوردها. از Prometheus (وضعیت سیستم) و MySQL (فروش و محصولات) می‌خواند. |
 | **Alertmanager** | هشدارها را به گروه فنی در پیام‌رسان **بله** می‌فرستد. تا ربات و گروه ساخته نشده‌اند گیرنده ندارد و هشدارها فقط در Prometheus و Grafana دیده می‌شوند. |
 | **sales_report** | هر روز ساعت ۹ صبح خلاصه‌ی فروش دیروز را به گروه فروش در بله می‌فرستد (تا `BALE_SALES_CHAT_ID` تنظیم نشده، چیزی نمی‌فرستد). |
-| exporterها | node_exporter (سرور)، cAdvisor (کانتینرها)، mysqld_exporter، redis_exporter، blackbox_exporter (سایت و API از بیرون)، پلاگین داخلی RabbitMQ، و `/metrics` خود Lara_webhook. |
+| exporterها | node_exporter (سرور)، cAdvisor (کانتینرها)، mysqld_exporter، redis_exporter، blackbox_exporter (سایت و API از بیرون)، پلاگین داخلی RabbitMQ، و `/metrics` خود Lara_fastapi. |
 
-همه در پوشه‌ی [`monitoring/`](../monitoring/) هستند و یک پروژه‌ی Compose **جدا** به اسم `lara-monitoring` می‌سازند. یعنی `docker compose up` استک اصلی به آن‌ها دست نمی‌زند و برعکس. به شبکه‌ی `lara_default` وصل‌اند تا `mysql`، `redis`، `rabbitmq` و `lara_webhook` را با اسم پیدا کنند.
+همه در پوشه‌ی [`monitoring/`](../monitoring/) هستند و یک پروژه‌ی Compose **جدا** به اسم `lara-monitoring` می‌سازند. یعنی `docker compose up` استک اصلی به آن‌ها دست نمی‌زند و برعکس. به شبکه‌ی `lara_default` وصل‌اند تا `mysql`، `redis`، `rabbitmq` و `lara_fastapi` را با اسم پیدا کنند.
 
 **هیچ پورتی رو به اینترنت باز نیست.** Grafana (3000)، Prometheus (9090) و Alertmanager (9093) فقط روی `127.0.0.1` سرورند. Grafana از بیرون فقط از طریق Nginx Proxy Manager در دسترس است.
 
@@ -27,10 +27,10 @@
 | `mysql` | mysqld_exporter | کوئری در ثانیه، کوئری کند، اتصال‌ها، آمار performance_schema |
 | `redis` | redis_exporter | حافظه، دستور در ثانیه |
 | `rabbitmq`، `rabbitmq_queues` | پلاگین `rabbitmq_prometheus` (پورت 15692) | پیام‌های منتظر هر صف |
-| `lara_webhook` | `app/core/metrics.py` (پورت 9101، داخلی) | درخواست‌های API و گزارش آخرین دور سینک راهکاران |
+| `lara_fastapi` | `app/core/metrics.py` (پورت 9101، داخلی) | درخواست‌های API و گزارش آخرین دور سینک راهکاران |
 | `blackbox_http` | blackbox_exporter | `https://new.larastores.ir/` و `https://api.new.larastores.ir/health`: جواب می‌دهند؟ چقدر طول می‌کشد؟ SSL کی منقضی می‌شود؟ |
 
-### متریک‌های خود Lara_webhook
+### متریک‌های خود Lara_fastapi
 
 روی پورت **9101** سرو می‌شوند، نه زیر API. Nginx Proxy Manager فقط پورت 8001 را پروکسی می‌کند، پس از اینترنت دیده نمی‌شوند.
 
@@ -120,7 +120,7 @@ ssh -t lara-vps "cd /srv/lara && sh monitoring/grafana-sales-access.sh"
 | هشدار | کی |
 | --- | --- |
 | `TargetDown` | یک exporter دو دقیقه در دسترس نیست |
-| `ContainerDown` | یکی از mysql، redis، rabbitmq، wordpress، lara_webhook، nginx_proxy_manager دو دقیقه دیده نشده. `lara_sync` و `lara_worker` عمداً حذف شده‌اند چون فعلاً خاموش‌اند؛ وقتی روشن شدند به این قاعده اضافه‌شان کن. |
+| `ContainerDown` | یکی از mysql، redis، rabbitmq، wordpress، lara_fastapi، nginx_proxy_manager دو دقیقه دیده نشده. `lara_sync` و `lara_worker` عمداً حذف شده‌اند چون فعلاً خاموش‌اند؛ وقتی روشن شدند به این قاعده اضافه‌شان کن. |
 | `ContainerRestarting` | یک کانتینر در ۱۵ دقیقه بیش از ۲ بار ری‌استارت شده |
 | `SiteDown`، `SiteSlow` | سایت یا API دو دقیقه جواب نمی‌دهد، یا ۱۰ دقیقه بیش از ۵ ثانیه طول می‌کشد |
 | `CertificateExpiresSoon` | کمتر از ۱۴ روز به انقضای SSL مانده |
@@ -163,7 +163,7 @@ ssh -t lara-vps "cd /srv/lara && sh monitoring/grafana-sales-access.sh"
    - پیش‌نمایش بدون ارسال: `... run --rm sales_report python /reports/sales_report.py --print --date 2026-12-02`
    - یک بار ارسال همین حالا: همان با `--send`
    - هر روز ساعت `REPORT_TIME` (وقت تهران) گزارش **دیروز** را می‌فرستد: تعداد سفارش و فروش (پرداخت‌شده‌ها، همان وضعیت‌های داشبورد)، مقایسه با همان روز هفته‌ی قبل، میانگین سفارش، لغوشده‌ها، ۵ محصول پرفروش. تاریخ شمسی.
-   - این سرویس از image `lara-webhook:local` (پایتون و PyMySQL) استفاده می‌کند؛ اول باید پشته‌ی اصلی build شده باشد.
+   - این سرویس از image `lara-fastapi:local` (پایتون و PyMySQL) استفاده می‌کند؛ اول باید پشته‌ی اصلی build شده باشد.
 5. هشدارهای فنی: در `monitoring/alertmanager/alertmanager.yml` گیرنده را `bale` کن:
    ```yaml
    route:
@@ -191,10 +191,10 @@ ssh -t lara-vps "cd /srv/lara && sh monitoring/grafana-sales-access.sh"
 #    دوباره اجرا کردنش بی‌خطر است (رمزها را عوض نمی‌کند، کاربرها و viewها را به‌روز می‌کند).
 sh monitoring/setup.sh
 
-# ۲. lara_webhook را دوباره بساز تا /metrics و /health را داشته باشد (فقط بعد از تغییر کد).
-docker compose --env-file Lara_webhook/.env up -d --build --no-deps lara_webhook
+# ۲. lara_fastapi را دوباره بساز تا /metrics و /health را داشته باشد (فقط بعد از تغییر کد).
+docker compose --env-file Lara_fastapi/.env up -d --build --no-deps lara_fastapi
 
-# ۳. بالا آوردن مانیتورینگ. sales_report از image lara-webhook:local استفاده می‌کند،
+# ۳. بالا آوردن مانیتورینگ. sales_report از image lara-fastapi:local استفاده می‌کند،
 #    پس استک اصلی باید یک بار build شده باشد.
 docker compose -f monitoring/docker-compose.yml --env-file monitoring/.env up -d --build
 ```

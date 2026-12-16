@@ -62,10 +62,10 @@ scrape_configs:
     static_configs:
       - targets: ["rabbitmq:15692"]
 
-  # Lara_webhook: HTTP requests and the Rahkaran sync reports (app/core/metrics.py).
-  - job_name: lara_webhook
+  # Lara_fastapi: HTTP requests and the Rahkaran sync reports (app/core/metrics.py).
+  - job_name: lara_fastapi
     static_configs:
-      - targets: ["lara_webhook:9101"]
+      - targets: ["lara_fastapi:9101"]
 
   # The public site and API, probed from outside through Nginx Proxy Manager.
   - job_name: blackbox_http

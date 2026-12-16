@@ -6,7 +6,7 @@
 !/docker-compose.yml
 !/.gitmodules
 !/lara_wordpress/
-!/Lara_webhook/
+!/Lara_fastapi/
 !/docs/
 !/docs/*.md
 !/nginx_proxy_manager/

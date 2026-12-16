@@ -14,7 +14,7 @@ set -eu
 
 cd "$(dirname "$0")/.."
 ENV_FILE=monitoring/.env
-COMPOSE="docker compose --env-file Lara_webhook/.env"
+COMPOSE="docker compose --env-file Lara_fastapi/.env"
 
 if ! $COMPOSE exec -T mysql true 2>/dev/null; then
     echo "The mysql service is not running; start the main stack first." >&2

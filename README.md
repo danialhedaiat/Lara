@@ -1,11 +1,11 @@
 # Lara
 
-Lara's Docker Compose project combines the WordPress store and the Python service (`Lara_webhook`: API, Rahkaran stock/price sync, order worker) as Git submodules. A separate Compose project in [`monitoring/`](monitoring/) runs Prometheus, Grafana and Alertmanager next to it.
+Lara's Docker Compose project combines the WordPress store and the Python service (`Lara_fastapi`: API, Rahkaran stock/price sync, order worker) as Git submodules. A separate Compose project in [`monitoring/`](monitoring/) runs Prometheus, Grafana and Alertmanager next to it.
 
 ## Repositories
 
 - `lara_wordpress/` — WordPress site and image source.
-- `Lara_webhook/` — FastAPI service (health, manual sync trigger, WooCommerce order webhook), the Rahkaran sync worker, the order worker, and the `.env` template.
+- `Lara_fastapi/` — FastAPI service (health, manual sync trigger, WooCommerce order webhook), the Rahkaran sync worker, the order worker, and the `.env` template.
 - `monitoring/` (in this repository) — monitoring stack, dashboards, alert rules and the daily sales report.
 
 Clone with the submodules initialized:
@@ -14,19 +14,19 @@ Clone with the submodules initialized:
 git clone --recurse-submodules https://github.com/danialhedaiat/Lara.git
 ```
 
-Configure `Lara_webhook/.env` using its `.env.example`, then start the full stack from this directory:
+Configure `Lara_fastapi/.env` using its `.env.example`, then start the full stack from this directory:
 
 ```powershell
-docker compose --env-file .\Lara_webhook\.env up -d --build
+docker compose --env-file .\Lara_fastapi\.env up -d --build
 ```
 
 To start WordPress and its MySQL dependency only:
 
 ```powershell
-docker compose --env-file .\Lara_webhook\.env up -d --build wordpress
+docker compose --env-file .\Lara_fastapi\.env up -d --build wordpress
 ```
 
-WordPress is published on `127.0.0.1:8080` by default (`http://localhost:8080`). Set `WORDPRESS_PUBLISHED_PORT` in `Lara_webhook/.env` to change the port, or `WORDPRESS_BIND` to change the interface. On the server the public entry point is Nginx Proxy Manager on ports 80/443.
+WordPress is published on `127.0.0.1:8080` by default (`http://localhost:8080`). Set `WORDPRESS_PUBLISHED_PORT` in `Lara_fastapi/.env` to change the port, or `WORDPRESS_BIND` to change the interface. On the server the public entry point is Nginx Proxy Manager on ports 80/443.
 
 PHP's memory limit for WordPress defaults to `1024M`; override it with `WORDPRESS_MEMORY_LIMIT`.
 

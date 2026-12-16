@@ -1,7 +1,7 @@
 # Monitoring for the Lara stack: Prometheus + Grafana + Alertmanager and exporters.
 # A separate Compose project, so `docker compose up` of the main stack never touches it
 # (and the other way round). It joins the main stack's network (lara_default) to reach
-# mysql, redis, rabbitmq and lara_webhook by name; Nginx Proxy Manager reaches grafana:3000
+# mysql, redis, rabbitmq and lara_fastapi by name; Nginx Proxy Manager reaches grafana:3000
 # the same way. Nothing here is published on a public interface.
 #
 # From /srv/lara (see docs/monitoring.md):
@@ -148,11 +148,11 @@ services:
     mem_limit: 64m
 
   # Daily sales summary to a Bale chat (monitoring/reports/sales_report.py). Uses the
-  # lara_webhook image for Python + PyMySQL, so build the main stack first. Reads only the
+  # lara_fastapi image for Python + PyMySQL, so build the main stack first. Reads only the
   # grafana_reader views. Sends nothing until BALE_SALES_CHAT_ID is set in monitoring/.env.
   sales_report:
     <<: *defaults
-    image: lara-webhook:local
+    image: lara-fastapi:local
     command: ["python", "/reports/sales_report.py"]
     environment:
       MYSQL_HOST: mysql

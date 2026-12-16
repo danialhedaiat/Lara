@@ -30,7 +30,7 @@ Dec 6, 2026 · @dan
 
 - entrypoint سرویس `wordpress` قبل از بالا آمدن Apache فایل `zz-memory-limit.ini` را با `memory_limit=1024M` می‌نویسد.
 - `WP_MEMORY_LIMIT` و `WP_MAX_MEMORY_LIMIT` هم در `WORDPRESS_CONFIG_EXTRA` روی همان مقدار تعریف شده‌اند.
-- مقدار با متغیر `WORDPRESS_MEMORY_LIMIT` در `Lara_webhook/.env` قابل تغییر است (پیش‌فرض `1024M`).
+- مقدار با متغیر `WORDPRESS_MEMORY_LIMIT` در `Lara_fastapi/.env` قابل تغییر است (پیش‌فرض `1024M`).
 
 چک کردن: `docker exec lara-wordpress-1 php -i | grep ^memory_limit` باید `1024M` نشان بدهد.
 
