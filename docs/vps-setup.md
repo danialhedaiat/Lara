@@ -60,7 +60,7 @@ DNS دامنه‌ی `larastores.ir` در **پارس‌پک** است.
 | `api.new.larastores.ir` | A ← `94.184.20.235` | `lara_fastapi:8001` | API؛ مثلاً `POST /sync/rahkaran/stock` با هدر `X-Sync-Token` |
 | `grafana.new.larastores.ir` | A ← `94.184.20.235` | `grafana:3000`، Websockets روشن | داشبوردها |
 
-> سرویس API از 2026-12-16 اسمش `lara_fastapi` است (قبلاً `lara_webhook`). اسم قدیمی به‌عنوان alias شبکه در `docker-compose.yml` مانده تا proxy host قدیمی (`lara_webhook:8001`) کار کند. بعد از این‌که در پنل Nginx Proxy Manager مقصد را به `lara_fastapi:8001` عوض کردید، alias را بردارید.
+> سرویس API از 2026-12-16 اسمش `lara_fastapi` است (قبلاً `lara_webhook`).
 
 برای هر Proxy Host: Scheme `http`، تب SSL ← گواهی Let's Encrypt جدید، Force SSL و HTTP/2 روشن.
 

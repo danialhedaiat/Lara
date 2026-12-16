@@ -93,11 +93,6 @@ services:
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"]
     ports:
       - "127.0.0.1:${API_PUBLISHED_PORT:-8001}:8001"
-    networks:
-      default:
-        # Old name, kept until the Nginx Proxy Manager proxy host for the API forwards to
-        # lara_fastapi:8001 instead of lara_webhook:8001.
-        aliases: [lara_webhook]
 
   lara_worker:
     <<: *lara-app
