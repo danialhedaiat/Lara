@@ -3,6 +3,8 @@ x-lara-app: &lara-app
   build:
     context: ./Lara_fastapi
     dockerfile: Dockerfile
+    args:
+      PYTHON_IMAGE: ${PYTHON_IMAGE:?Set PYTHON_IMAGE in Lara_fastapi/.env}
   env_file:
     - ./Lara_fastapi/.env
   environment:
@@ -88,11 +90,11 @@ services:
       retries: 6
     restart: unless-stopped
 
+  # Runs the Dockerfile's CMD: uvicorn on API_HOST:API_PORT from Lara_fastapi/.env.
   lara_fastapi:
     <<: *lara-app
-    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"]
     ports:
-      - "127.0.0.1:${API_PUBLISHED_PORT:-8001}:8001"
+      - "127.0.0.1:${API_PUBLISHED_PORT:-8001}:${API_PORT:?Set API_PORT in Lara_fastapi/.env}"
 
   lara_worker:
     <<: *lara-app
