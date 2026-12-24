@@ -8,6 +8,7 @@
 !/lara_wordpress/
 !/Lara_fastapi/
 !/lara_rahkaran_sync/
+!/lara_snapp/
 !/docs/
 !/docs/*.md
 !/nginx_proxy_manager/

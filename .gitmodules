@@ -7,3 +7,6 @@
 [submodule "lara_rahkaran_sync"]
 	path = lara_rahkaran_sync
 	url = https://github.com/danialhedaiat/lara_rahkaran_sync.git
+[submodule "lara_snapp"]
+	path = lara_snapp
+	url = https://github.com/danialhedaiat/lara_snapp.git
